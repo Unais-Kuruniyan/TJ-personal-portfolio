@@ -66,11 +66,11 @@ export default function ContactCtaSection({
     <section
       className={
         fullBleedLime
-          ? "bg-[var(--accent-lime,#d9ff1c)] text-[var(--canvas-dark,#0f0f0f)]"
-          : "bg-[var(--canvas-dark,#0f0f0f)] p-4 sm:p-6 lg:p-8"
+          ? "bg-[var(--accent-lime,#d4ff00)] text-[var(--canvas-dark,#0f0f0f)]"
+          : "bg-[var(--canvas-dark,#0f0f0f)] px-3 pb-3 md:px-8 md:pb-8 lg:px-[80px] lg:pb-[80px]"
       }
     >
-      <div className="bg-[var(--accent-lime,#d9ff1c)] text-[var(--canvas-dark,#0f0f0f)] px-6 py-14 lg:px-[48px] lg:py-24 grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start">
+      <div className="bg-[var(--accent-lime,#d4ff00)] text-[var(--canvas-dark,#0f0f0f)] px-5 py-20 md:px-10 lg:p-[80px] grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start">
         {fullBleedLime && settings ? (
           <div className="lg:col-span-5 order-2 lg:order-1 flex flex-col items-start gap-2 font-display text-[24px] lg:text-[28px] font-semibold uppercase leading-[1.1em] tracking-[-0.04em]">
             <a href={`mailto:${settings.contact_email}`}>

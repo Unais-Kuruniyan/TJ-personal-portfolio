@@ -120,7 +120,7 @@ export default function SiteHeader({
               exit={{ opacity: 0 }}
               transition={{ duration: 0.25 }}
               onClick={() => setDrawerOpen(false)}
-              className="w-[13%] bg-[#0f0f0f]/80 pt-6 pl-6"
+              className="w-[13%] bg-[var(--backdrop-dark,#0505054d)] pt-6 pl-6"
             >
               <BrandMarkSvg className="w-[34px] h-[46px] text-[#dbdbd7]" />
             </motion.div>
@@ -130,7 +130,7 @@ export default function SiteHeader({
               animate={{ x: 0 }}
               exit={{ x: "100%" }}
               transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
-              className="w-[87%] bg-[#d9ff1c] text-[#0f0f0f] flex flex-col justify-between p-6 overflow-y-auto"
+              className="w-[87%] bg-[var(--accent-lime,#d4ff00)] text-[#0f0f0f] flex flex-col justify-between p-6 overflow-y-auto"
             >
               <div className="flex items-start justify-between gap-4">
                 <div>

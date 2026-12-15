@@ -10,7 +10,7 @@ export default function ProcessSection({
   settings?: SiteSettings;
 }) {
   return (
-    <section className="bg-[var(--surface-charcoal,#2b2b2b)] text-[var(--surface-light,#dbdbd7)] px-6 lg:px-[48px] py-20 lg:py-32">
+    <section className="bg-[var(--surface-charcoal,#2e2e2e)] text-[var(--surface-light,#dbdbd7)] px-3 md:px-10 lg:px-[80px] py-[100px] lg:py-[200px]">
       {/* Top Lead */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 pb-16 lg:pb-24 border-b border-[var(--border-muted,#5c5c5c)]">
         <div className="lg:col-span-4">
@@ -38,7 +38,7 @@ export default function ProcessSection({
             <h3 className="font-display font-semibold uppercase text-[clamp(3.2rem,9vw,8rem)] leading-[0.95em] tracking-[-0.05em]">
               {step.title}
             </h3>
-            <div className="mt-3 h-[3px] w-[52px] bg-[var(--accent-lime,#d9ff1c)] lg:w-[4.4vw]" />
+            <div className="mt-3 h-[3px] w-[52px] bg-[var(--accent-lime,#d4ff00)] lg:w-[4.4vw]" />
             <p className="mt-5 max-w-[32ch] font-body text-[17px] leading-[1.35em] text-[#dbdbd7]/90 lg:max-w-[26vw] lg:text-[1.25vw]">
               {step.description}
             </p>

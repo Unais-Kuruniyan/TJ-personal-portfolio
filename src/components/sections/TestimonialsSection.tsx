@@ -13,7 +13,7 @@ function LimeQuoteMark() {
       aria-hidden="true"
       viewBox="0 0 36 28"
       fill="none"
-      className="w-8 h-6 lg:w-9 lg:h-7 shrink-0 text-[var(--accent-lime,#d9ff1c)]"
+      className="w-8 h-6 lg:w-9 lg:h-7 shrink-0 text-[var(--accent-lime,#d4ff00)]"
     >
       <path
         d="M0 0H14V14L8 28H1L6 14H0V0ZM22 0H36V14L30 28H23L28 14H22V0Z"
@@ -68,7 +68,7 @@ export default function TestimonialsSection({
       aria-label={section?.eyebrow || "Testimonials"}
       tabIndex={0}
       onKeyDown={handleKeyDown}
-      className="bg-[var(--surface-light,#dbdbd7)] text-[var(--canvas-dark,#0f0f0f)] px-6 lg:px-[48px] py-20 lg:py-32 focus:outline-none"
+      className="bg-[var(--surface-light,#dbdbd7)] text-[var(--canvas-dark,#0f0f0f)] px-3 md:px-10 lg:px-[80px] py-[100px] lg:py-[200px] focus:outline-none"
     >
       {/* Top Header: Eyebrow left, Display Heading right */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 mb-14 lg:mb-24">

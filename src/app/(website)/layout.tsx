@@ -15,14 +15,25 @@ async function WebsiteThemeWrapper({
   const settings = await getSiteSettings();
   const motionOn = isMotionEnabled(settings);
 
+  const customCharcoal =
+    settings.color_surface_charcoal &&
+    settings.color_surface_charcoal.toLowerCase() !== "#2b2b2b"
+      ? settings.color_surface_charcoal
+      : undefined;
+  const customLime =
+    settings.color_accent_lime &&
+    !["#d9ff1c", "#d4ff00"].includes(settings.color_accent_lime.toLowerCase())
+      ? settings.color_accent_lime
+      : undefined;
+
   return (
     <div
       style={
         {
           "--canvas-dark": settings.color_canvas_dark,
-          "--surface-charcoal": settings.color_surface_charcoal,
+          ...(customCharcoal ? { "--surface-charcoal": customCharcoal } : {}),
           "--surface-light": settings.color_surface_light,
-          "--accent-lime": settings.color_accent_lime,
+          ...(customLime ? { "--accent-lime": customLime } : {}),
           "--border-muted": settings.color_border_muted,
         } as React.CSSProperties
       }

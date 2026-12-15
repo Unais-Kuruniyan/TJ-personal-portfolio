@@ -26,7 +26,7 @@ export default function HeroSection({
   return (
     <section
       ref={sectionRef}
-      className="relative min-h-[85vh] lg:min-h-screen bg-[var(--canvas-dark,#0f0f0f)] text-[#dbdbd7] flex flex-col justify-between overflow-hidden"
+      className="relative min-h-[85vh] lg:min-h-screen bg-[var(--canvas-black,#000000)] text-[#dbdbd7] flex flex-col justify-between overflow-hidden"
     >
       {/* Background Portrait + Interactive WebGL Fluid Distortion */}
       {section.media_url && (
@@ -44,7 +44,17 @@ export default function HeroSection({
             enabled={motionOn}
           />
           {motionOn && <div aria-hidden="true" className="hero-grain" />}
-          <div className="absolute inset-0 bg-gradient-to-t from-[#0f0f0f]/80 via-[#0f0f0f]/25 to-[#0f0f0f]/50" />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 opacity-10 bg-white/40"
+            style={{
+              WebkitMaskImage:
+                "radial-gradient(50% 34% at 33.8% 38.5%, #0000 39%, #000 57%, #0000 73%)",
+              maskImage:
+                "radial-gradient(50% 34% at 33.8% 38.5%, #0000 39%, #000 57%, #0000 73%)",
+            }}
+          />
+          <div className="absolute inset-0 bg-gradient-to-t from-[#000000]/80 via-[#000000]/25 to-[#000000]/50" />
         </div>
       )}
 
@@ -54,7 +64,7 @@ export default function HeroSection({
       {/* Hero Display Headline & Bottom CTA */}
       <div className="relative z-10 px-6 lg:px-[48px] pb-10 lg:pb-14 pt-12 flex flex-col justify-end flex-1">
         <div className="my-auto py-8">
-          <h1 className="font-display font-semibold uppercase text-[var(--accent-lime,#d9ff1c)] text-[clamp(4.1rem,13.2vw,11.875rem)] leading-[0.9em] tracking-[-0.07em]">
+          <h1 className="font-display font-semibold uppercase text-[var(--accent-lime,#d4ff00)] text-[clamp(4.1rem,13.2vw,11.875rem)] leading-[0.9em] tracking-[-0.07em]">
             <span className="block">{line1}</span>
             {line2 && <span className="block lg:pl-[16%]">{line2}</span>}
           </h1>
@@ -64,7 +74,7 @@ export default function HeroSection({
           <div className="pt-4">
             <Link
               href={section.cta_href}
-              className="inline-flex items-center gap-2 font-display text-[24px] lg:text-[28px] font-semibold leading-[1.1em] tracking-[-0.04em] uppercase text-[var(--accent-lime,#d9ff1c)]"
+              className="inline-flex items-center gap-2 font-display text-[24px] lg:text-[28px] font-semibold leading-[1.1em] tracking-[-0.04em] uppercase text-[var(--accent-lime,#d4ff00)]"
             >
               <RollingText
                 text={section.cta_label}

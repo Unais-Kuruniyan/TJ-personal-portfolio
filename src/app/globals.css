@@ -2,11 +2,19 @@
 
 :root {
   --canvas-dark: #0f0f0f;
-  --surface-charcoal: #2b2b2b;
+  --canvas-black: #000000;
+  --surface-charcoal: #2e2e2e;
   --surface-light: #dbdbd7;
-  --accent-lime: #d9ff1c;
+  --accent-lime: #d4ff00;
   --border-muted: #5c5c5c;
   --ink-muted: #7a7a7a;
+  --backdrop-dark: #0505054d;
+}
+
+@supports (color: color(display-p3 1 1 1)) {
+  :root {
+    --accent-lime: color(display-p3 0.862569 0.99187 0.308872);
+  }
 }
 
 @theme inline {
@@ -48,30 +56,33 @@
   animation-play-state: paused;
 }
 
-/* ---- Page-load lime block wipe (see PageLoader.tsx) ---- */
+/* ---- Page-load 5-column lime wipe (matches Framer .framer-nbbMM) ---- */
 .page-loader {
   position: fixed;
   inset: 0;
   z-index: 100;
-  display: grid;
-  grid-template-columns: repeat(var(--cols, 8), 1fr);
-  grid-template-rows: repeat(var(--rows, 6), 1fr);
+  display: flex;
+  flex-direction: row;
+  align-items: flex-start;
   pointer-events: none;
   background: transparent;
 }
 
-.page-loader-cell {
-  display: block;
-  background: var(--accent-lime, #d9ff1c);
-  /* hairline overlap prevents sub-pixel seams between blocks */
-  box-shadow: 0 0 0 0.5px var(--accent-lime, #d9ff1c);
-  animation: loader-cell-out 1ms steps(1, end) forwards;
+.page-loader-col {
+  flex: none;
+  width: 20%;
+  height: 100%;
+  background: var(--accent-lime, #d4ff00);
+  /* hairline overlap prevents sub-pixel seams between columns */
+  box-shadow: 0 0 0 0.5px var(--accent-lime, #d4ff00);
+  transform-origin: top;
+  transform: scaleY(1);
+  animation: loader-col-out var(--col-duration, 380ms) cubic-bezier(0.76, 0, 0.24, 1) forwards;
 }
 
-@keyframes loader-cell-out {
+@keyframes loader-col-out {
   to {
-    opacity: 0;
-    visibility: hidden;
+    transform: scaleY(0);
   }
 }
 
