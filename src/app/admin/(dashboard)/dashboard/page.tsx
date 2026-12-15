@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import Link from "next/link";
 import { connection } from "next/server";
 import { RowDataPacket } from "mysql2/promise";
@@ -7,7 +8,7 @@ interface CountRow extends RowDataPacket {
   total: number;
 }
 
-export default async function AdminDashboardPage() {
+async function AdminDashboardContent() {
   await connection();
   const [
     [totalProjects],
@@ -92,5 +93,17 @@ export default async function AdminDashboardPage() {
         </div>
       </div>
     </div>
+  );
+}
+
+export default function AdminDashboardPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="text-sm text-[#dbdbd7]/60">Loading dashboard...</div>
+      }
+    >
+      <AdminDashboardContent />
+    </Suspense>
   );
 }

@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import SiteHeader from "@/components/layout/SiteHeader";
@@ -14,7 +15,7 @@ import {
   getSocialLinks,
 } from "@/lib/services/public-data";
 
-export default async function BlogDetailPage({
+async function BlogDetailContent({
   params,
 }: {
   params: Promise<{ slug: string }>;
@@ -192,5 +193,21 @@ export default async function BlogDetailPage({
         socialLinks={socialLinks}
       />
     </main>
+  );
+}
+
+export default function BlogDetailPage({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}) {
+  return (
+    <Suspense
+      fallback={
+        <div className="flex-1 min-h-screen bg-[var(--canvas-dark,#0f0f0f)]" />
+      }
+    >
+      <BlogDetailContent params={params} />
+    </Suspense>
   );
 }

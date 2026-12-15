@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
@@ -15,7 +16,7 @@ import {
   getSocialLinks,
 } from "@/lib/services/public-data";
 
-export default async function ProjectDetailPage({
+async function ProjectDetailContent({
   params,
 }: {
   params: Promise<{ slug: string }>;
@@ -206,5 +207,21 @@ export default async function ProjectDetailPage({
         socialLinks={socialLinks}
       />
     </main>
+  );
+}
+
+export default function ProjectDetailPage({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}) {
+  return (
+    <Suspense
+      fallback={
+        <div className="flex-1 min-h-screen bg-[var(--canvas-dark,#0f0f0f)]" />
+      }
+    >
+      <ProjectDetailContent params={params} />
+    </Suspense>
   );
 }

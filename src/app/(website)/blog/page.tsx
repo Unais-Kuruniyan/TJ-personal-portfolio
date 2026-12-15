@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import { connection } from "next/server";
 import SiteHeader from "@/components/layout/SiteHeader";
 import SiteFooter from "@/components/layout/SiteFooter";
@@ -24,7 +25,7 @@ export async function generateMetadata(): Promise<Metadata> {
   }
 }
 
-export default async function BlogPage() {
+async function BlogPageContent() {
   await connection();
   const [settings, navItems, socialLinks, posts, homeSections] =
     await Promise.all([
@@ -73,5 +74,17 @@ export default async function BlogPage() {
         socialLinks={socialLinks}
       />
     </main>
+  );
+}
+
+export default function BlogPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="flex-1 min-h-screen bg-[var(--canvas-dark,#0f0f0f)]" />
+      }
+    >
+      <BlogPageContent />
+    </Suspense>
   );
 }

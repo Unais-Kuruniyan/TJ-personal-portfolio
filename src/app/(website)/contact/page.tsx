@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import { connection } from "next/server";
 import SiteHeader from "@/components/layout/SiteHeader";
 import SiteFooter from "@/components/layout/SiteFooter";
@@ -27,7 +28,7 @@ export async function generateMetadata(): Promise<Metadata> {
   }
 }
 
-export default async function ContactPage() {
+async function ContactPageContent() {
   await connection();
   const [settings, navItems, socialLinks, contactSections, faqs, posts] =
     await Promise.all([
@@ -106,5 +107,17 @@ export default async function ContactPage() {
         socialLinks={socialLinks}
       />
     </main>
+  );
+}
+
+export default function ContactPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="flex-1 min-h-screen bg-[var(--accent-lime,#d9ff1c)]" />
+      }
+    >
+      <ContactPageContent />
+    </Suspense>
   );
 }

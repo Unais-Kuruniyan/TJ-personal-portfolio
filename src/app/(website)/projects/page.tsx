@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import { connection } from "next/server";
 import SiteHeader from "@/components/layout/SiteHeader";
 import SiteFooter from "@/components/layout/SiteFooter";
@@ -26,7 +27,7 @@ export async function generateMetadata(): Promise<Metadata> {
   }
 }
 
-export default async function ProjectsPage() {
+async function ProjectsPageContent() {
   await connection();
   const [settings, navItems, socialLinks, projects, homeSections] =
     await Promise.all([
@@ -65,5 +66,17 @@ export default async function ProjectsPage() {
         socialLinks={socialLinks}
       />
     </main>
+  );
+}
+
+export default function ProjectsPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="flex-1 min-h-screen bg-[var(--canvas-dark,#0f0f0f)]" />
+      }
+    >
+      <ProjectsPageContent />
+    </Suspense>
   );
 }
