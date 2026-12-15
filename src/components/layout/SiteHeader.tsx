@@ -1,0 +1,175 @@
+"use client";
+
+import { useState } from "react";
+import Link from "next/link";
+import { AnimatePresence, motion } from "framer-motion";
+import RollingText from "@/components/animations/RollingText";
+import { isMotionEnabled } from "@/lib/motion";
+import type { NavigationItem, SiteSettings } from "@/types/cms";
+
+function BrandMarkSvg({ className = "" }: { className?: string }) {
+  return (
+    <svg
+      viewBox="0 0 46 61"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      className={className}
+      aria-hidden="true"
+    >
+      <path
+        d="M0 0H28V10H19V61H9V10H0V0Z"
+        fill="currentColor"
+      />
+      <path
+        d="M36 0H46V43C46 53.5 39.5 61 28.5 61C25.5 61 23 60.3 21 59.3V49.2C22.8 50.2 25 51 27.6 51C32.8 51 36 47.7 36 41.8V0Z"
+        fill="currentColor"
+      />
+    </svg>
+  );
+}
+
+export default function SiteHeader({
+  settings,
+  headerNav,
+  mobileNav,
+  theme = "dark",
+}: {
+  settings: SiteSettings;
+  headerNav: NavigationItem[];
+  mobileNav: NavigationItem[];
+  theme?: "dark" | "light" | "lime";
+}) {
+  const [drawerOpen, setDrawerOpen] = useState(false);
+
+  const inkClass =
+    theme === "dark" ? "text-[#dbdbd7]" : "text-[#0f0f0f]";
+
+  return (
+    <>
+      <header className={`relative z-30 w-full ${inkClass}`}>
+        <nav
+          aria-label="Primary"
+          className="w-full px-6 pt-6 pb-4 lg:h-[144px] lg:px-[48px] lg:pt-[32px] lg:pb-0 flex items-start justify-between gap-2 bg-transparent"
+        >
+          {/* Column 1: TJ Logo */}
+          <div className="lg:w-[22%] shrink-0">
+            <Link
+              href="/"
+              aria-label={settings.site_name}
+              className="inline-block hover:opacity-80 transition-opacity"
+            >
+              <BrandMarkSvg className="w-[36px] h-[48px] lg:w-[46px] lg:h-[61px]" />
+            </Link>
+          </div>
+
+          {/* Column 2: Role Lines (Desktop) */}
+          <div className="hidden lg:block lg:w-[28%]">
+            <h3 className="font-display text-[28px] font-semibold leading-[1.1em] tracking-[-0.04em] uppercase">
+              {settings.role_line_1}
+            </h3>
+            <h3 className="font-display text-[28px] font-semibold leading-[1.1em] tracking-[-0.04em] uppercase">
+              {settings.role_line_2}
+            </h3>
+          </div>
+
+          {/* Column 3: Vertical Nav Links (Desktop) */}
+          <div className="hidden lg:flex lg:flex-col lg:w-[28%] items-start">
+            {headerNav.map((item) => (
+              <Link
+                key={item.id}
+                href={item.href}
+                target={item.open_in_new_tab ? "_blank" : undefined}
+                rel={item.open_in_new_tab ? "noopener noreferrer" : undefined}
+                className="font-display text-[28px] font-semibold leading-[1.1em] tracking-[-0.04em] uppercase"
+              >
+                <RollingText
+                  text={item.label}
+                  enabled={isMotionEnabled(settings)}
+                />
+              </Link>
+            ))}
+          </div>
+
+          {/* Column 4: Copyright (Desktop) */}
+          <div className="hidden lg:block lg:w-[22%] text-right">
+            <span className="font-display text-[28px] font-semibold leading-[1.1em] tracking-[-0.04em] uppercase">
+              {settings.copyright_text}
+            </span>
+          </div>
+
+          {/* Tablet/Mobile Menu Trigger */}
+          <button
+            type="button"
+            onClick={() => setDrawerOpen(true)}
+            aria-label="Open menu"
+            aria-expanded={drawerOpen}
+            className="lg:hidden font-display text-[24px] font-semibold leading-[1.1em] tracking-[-0.04em] uppercase min-h-[44px] min-w-[44px] flex items-center justify-end cursor-pointer"
+          >
+            MENU
+          </button>
+        </nav>
+      </header>
+
+      {/* Mobile / Tablet Acid-Lime Slide-In Drawer */}
+      <AnimatePresence>
+        {drawerOpen && (
+          <div className="fixed inset-0 z-50 lg:hidden flex">
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.25 }}
+              onClick={() => setDrawerOpen(false)}
+              className="w-[13%] bg-[#0f0f0f]/80 pt-6 pl-6"
+            >
+              <BrandMarkSvg className="w-[34px] h-[46px] text-[#dbdbd7]" />
+            </motion.div>
+
+            <motion.aside
+              initial={{ x: "100%" }}
+              animate={{ x: 0 }}
+              exit={{ x: "100%" }}
+              transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
+              className="w-[87%] bg-[#d9ff1c] text-[#0f0f0f] flex flex-col justify-between p-6 overflow-y-auto"
+            >
+              <div className="flex items-start justify-between gap-4">
+                <div>
+                  <p className="font-display text-[22px] font-semibold leading-[1.1em] tracking-[-0.04em] uppercase">
+                    {settings.role_line_1}
+                  </p>
+                  <p className="font-display text-[22px] font-semibold leading-[1.1em] tracking-[-0.04em] uppercase">
+                    {settings.role_line_2}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setDrawerOpen(false)}
+                  className="font-display text-[24px] font-semibold leading-[1.1em] tracking-[-0.04em] uppercase min-h-[44px] min-w-[44px] flex items-start justify-end cursor-pointer"
+                >
+                  CLOSE
+                </button>
+              </div>
+
+              <nav aria-label="Mobile" className="flex flex-col gap-3 my-10">
+                {mobileNav.map((item) => (
+                  <Link
+                    key={item.id}
+                    href={item.href}
+                    onClick={() => setDrawerOpen(false)}
+                    className="font-display text-[52px] font-semibold leading-[1em] tracking-[-0.04em] uppercase hover:opacity-70 transition-opacity"
+                  >
+                    {item.label}
+                  </Link>
+                ))}
+              </nav>
+
+              <div className="font-display text-[22px] font-semibold leading-[1.1em] tracking-[-0.04em] uppercase">
+                {settings.copyright_text}
+              </div>
+            </motion.aside>
+          </div>
+        )}
+      </AnimatePresence>
+    </>
+  );
+}

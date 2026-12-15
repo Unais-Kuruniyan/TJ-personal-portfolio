@@ -1,0 +1,64 @@
+import { NextRequest, NextResponse } from "next/server";
+import { RowDataPacket } from "mysql2/promise";
+import { dbExecute, dbQuery } from "@/lib/db/pool";
+import { requireAdminApi } from "@/lib/auth/api-guard";
+import { pageSectionSchema } from "@/lib/validations/cms";
+import { CACHE_TAGS, invalidatePublicTags } from "@/lib/cache-tags";
+
+export async function GET() {
+  const auth = await requireAdminApi();
+  if (auth.error) return auth.error;
+
+  const [pages, sections] = await Promise.all([
+    dbQuery<RowDataPacket[]>("SELECT * FROM pages ORDER BY id ASC"),
+    dbQuery<RowDataPacket[]>(
+      "SELECT * FROM page_sections ORDER BY page_id ASC, sort_order ASC"
+    ),
+  ]);
+
+  return NextResponse.json({ pages, sections });
+}
+
+export async function PUT(request: NextRequest) {
+  const auth = await requireAdminApi();
+  if (auth.error) return auth.error;
+
+  try {
+    const body = await request.json();
+    const parsed = pageSectionSchema.safeParse(body);
+    if (!parsed.success) {
+      return NextResponse.json(
+        { error: parsed.error.issues[0]?.message || "Invalid section data" },
+        { status: 400 }
+      );
+    }
+    const d = parsed.data;
+
+    await dbExecute(
+      `UPDATE page_sections SET
+        eyebrow = ?, heading = ?, subheading = ?, body = ?,
+        cta_label = ?, cta_href = ?, media_url = ?, secondary_media_url = ?,
+        sort_order = ?, is_enabled = ?
+      WHERE id = ?`,
+      [
+        d.eyebrow || null,
+        d.heading || null,
+        d.subheading || null,
+        d.body || null,
+        d.cta_label || null,
+        d.cta_href || null,
+        d.media_url || null,
+        d.secondary_media_url || null,
+        d.sort_order,
+        d.is_enabled ? 1 : 0,
+        d.id,
+      ]
+    );
+
+    invalidatePublicTags([CACHE_TAGS.PAGES], ["/", "/about", "/projects", "/blog", "/contact"]);
+    return NextResponse.json({ ok: true });
+  } catch (err) {
+    console.error("Section update error:", err);
+    return NextResponse.json({ error: "Failed to update section" }, { status: 500 });
+  }
+}

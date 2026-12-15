@@ -1,26 +1,94 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --canvas-dark: #0f0f0f;
+  --surface-charcoal: #2b2b2b;
+  --surface-light: #dbdbd7;
+  --accent-lime: #d9ff1c;
+  --border-muted: #5c5c5c;
+  --ink-muted: #7a7a7a;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-display: var(--font-antonio), "Antonio", sans-serif;
+  --font-body: var(--font-ibm-plex-sans), "IBM Plex Sans", sans-serif;
+  --font-supporting: var(--font-instrument-sans), "Instrument Sans", sans-serif;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+::selection {
+  background-color: var(--canvas-dark);
+  color: var(--accent-lime);
+}
+
+.font-display {
+  font-family: var(--font-antonio), "Antonio", sans-serif;
+  font-feature-settings: "blwf", "cv03", "cv04", "cv09", "cv11";
+}
+
+.font-body {
+  font-family: var(--font-ibm-plex-sans), "IBM Plex Sans", sans-serif;
+}
+
+@keyframes marquee-scroll {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+.animate-marquee {
+  display: flex;
+  width: max-content;
+  animation: marquee-scroll var(--marquee-duration, 26s) linear infinite;
+}
+
+.animate-marquee:hover {
+  animation-play-state: paused;
+}
+
+/* ---- Page-load lime block wipe (see PageLoader.tsx) ---- */
+.page-loader {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  grid-template-columns: repeat(var(--cols, 8), 1fr);
+  grid-template-rows: repeat(var(--rows, 6), 1fr);
+  pointer-events: none;
+  background: transparent;
+}
+
+.page-loader-cell {
+  display: block;
+  background: var(--accent-lime, #d9ff1c);
+  /* hairline overlap prevents sub-pixel seams between blocks */
+  box-shadow: 0 0 0 0.5px var(--accent-lime, #d9ff1c);
+  animation: loader-cell-out 1ms steps(1, end) forwards;
+}
+
+@keyframes loader-cell-out {
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+
+/* Hover arrow on project cards: arrow points up-right, turns right on hover */
+.project-arrow {
+  transform: rotate(0deg);
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.group:hover .project-arrow {
+  transform: rotate(45deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-marquee {
+    animation: none;
+  }
+  .page-loader {
+    display: none;
+  }
 }

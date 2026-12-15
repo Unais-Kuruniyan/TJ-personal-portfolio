@@ -1,0 +1,255 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { Check } from "lucide-react";
+
+interface PageRow {
+  id: number;
+  slug: string;
+  title: string;
+}
+
+interface SectionRow {
+  id: number;
+  page_id: number;
+  section_key: string;
+  section_type: string;
+  eyebrow: string | null;
+  heading: string | null;
+  subheading: string | null;
+  body: string | null;
+  cta_label: string | null;
+  cta_href: string | null;
+  media_url: string | null;
+  sort_order: number;
+  is_enabled: number | boolean;
+}
+
+export default function AdminPagesPage() {
+  const [pages, setPages] = useState<PageRow[]>([]);
+  const [sections, setSections] = useState<SectionRow[]>([]);
+  const [activePageId, setActivePageId] = useState<number | null>(null);
+  const [editing, setEditing] = useState<SectionRow | null>(null);
+  const [feedback, setFeedback] = useState<string | null>(null);
+
+  async function load() {
+    const res = await fetch("/api/admin/pages");
+    const data = await res.json();
+    setPages(data.pages ?? []);
+    setSections(data.sections ?? []);
+    if (!activePageId && data.pages?.length) {
+      setActivePageId(data.pages[0].id);
+    }
+  }
+
+  useEffect(() => {
+    let active = true;
+    fetch("/api/admin/pages")
+      .then((r) => r.json())
+      .then((data) => {
+        if (!active) return;
+        setPages(data.pages ?? []);
+        setSections(data.sections ?? []);
+        if (data.pages?.length) {
+          setActivePageId((prev) => prev ?? data.pages[0].id);
+        }
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  async function saveSection(e: React.FormEvent) {
+    e.preventDefault();
+    if (!editing) return;
+    const res = await fetch("/api/admin/pages", {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        ...editing,
+        is_enabled: Boolean(editing.is_enabled),
+      }),
+    });
+    if (res.ok) {
+      setFeedback(`Updated section "${editing.section_key}".`);
+      setEditing(null);
+      await load();
+    } else {
+      setFeedback("Failed to update section.");
+    }
+  }
+
+  const pageSections = sections.filter((s) => s.page_id === activePageId);
+
+  return (
+    <div className="space-y-6">
+      <div>
+        <p className="text-xs uppercase tracking-widest text-[#d9ff1c]">
+          CMS Structure
+        </p>
+        <h1 className="text-2xl font-semibold tracking-tight mt-1">
+          PAGES & SECTIONS
+        </h1>
+      </div>
+
+      {feedback && (
+        <div className="border border-[#d9ff1c] bg-[#d9ff1c]/10 text-[#d9ff1c] px-4 py-3 text-xs">
+          {feedback}
+        </div>
+      )}
+
+      <div className="flex flex-wrap gap-2">
+        {pages.map((p) => (
+          <button
+            key={p.id}
+            type="button"
+            onClick={() => setActivePageId(p.id)}
+            className={`px-4 py-2 text-xs uppercase tracking-wider border cursor-pointer ${
+              activePageId === p.id
+                ? "bg-[#d9ff1c] text-[#0f0f0f] border-[#d9ff1c] font-semibold"
+                : "border-[#5c5c5c] text-[#dbdbd7] hover:border-[#d9ff1c]"
+            }`}
+          >
+            {p.title} ({p.slug})
+          </button>
+        ))}
+      </div>
+
+      <div className="space-y-3">
+        {pageSections.map((sec) => (
+          <div
+            key={sec.id}
+            className="border border-[#2b2b2b] bg-[#161616] p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+          >
+            <div className="space-y-1">
+              <div className="flex items-center gap-3">
+                <span className="text-xs font-mono text-[#d9ff1c]">
+                  #{sec.sort_order}
+                </span>
+                <span className="text-sm font-semibold uppercase tracking-wider">
+                  {sec.section_key}
+                </span>
+                <span
+                  className={`text-[10px] px-2 py-0.5 uppercase ${
+                    sec.is_enabled
+                      ? "bg-[#d9ff1c]/20 text-[#d9ff1c]"
+                      : "bg-[#2b2b2b] text-[#dbdbd7]/50"
+                  }`}
+                >
+                  {sec.is_enabled ? "Enabled" : "Hidden"}
+                </span>
+              </div>
+              <p className="text-xs text-[#dbdbd7]/70 truncate max-w-xl">
+                {sec.heading || sec.body || "(Configured via linked module)"}
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() =>
+                setEditing({ ...sec, is_enabled: Boolean(sec.is_enabled) })
+              }
+              className="border border-[#5c5c5c] px-4 py-2 text-xs uppercase tracking-wider hover:border-[#d9ff1c] hover:text-[#d9ff1c] cursor-pointer self-start"
+            >
+              Edit Section
+            </button>
+          </div>
+        ))}
+      </div>
+
+      {editing && (
+        <div className="fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4">
+          <form
+            onSubmit={saveSection}
+            className="bg-[#161616] border border-[#5c5c5c] w-full max-w-xl max-h-[90vh] overflow-y-auto p-6 space-y-4"
+          >
+            <h2 className="text-sm font-semibold uppercase tracking-wider text-[#d9ff1c]">
+              Edit Section: {editing.section_key}
+            </h2>
+
+            <label className="flex items-center gap-3 text-xs uppercase tracking-wider cursor-pointer">
+              <input
+                type="checkbox"
+                checked={Boolean(editing.is_enabled)}
+                onChange={(e) =>
+                  setEditing({ ...editing, is_enabled: e.target.checked })
+                }
+                className="accent-[#d9ff1c] w-4 h-4"
+              />
+              <span>Section Enabled</span>
+            </label>
+
+            <div>
+              <label className="block text-xs uppercase tracking-wider text-[#dbdbd7]/70 mb-1">
+                Sort Order
+              </label>
+              <input
+                type="number"
+                value={editing.sort_order}
+                onChange={(e) =>
+                  setEditing({ ...editing, sort_order: Number(e.target.value) })
+                }
+                className="w-full bg-[#0f0f0f] border border-[#5c5c5c] px-3 py-2 text-xs"
+              />
+            </div>
+
+            {(
+              [
+                ["eyebrow", "Eyebrow"],
+                ["heading", "Heading"],
+                ["subheading", "Subheading"],
+                ["cta_label", "CTA Label"],
+                ["cta_href", "CTA Link"],
+                ["media_url", "Media URL"],
+              ] as const
+            ).map(([key, label]) => (
+              <div key={key}>
+                <label className="block text-xs uppercase tracking-wider text-[#dbdbd7]/70 mb-1">
+                  {label}
+                </label>
+                <input
+                  type="text"
+                  value={String(editing[key] ?? "")}
+                  onChange={(e) =>
+                    setEditing({ ...editing, [key]: e.target.value })
+                  }
+                  className="w-full bg-[#0f0f0f] border border-[#5c5c5c] px-3 py-2 text-xs"
+                />
+              </div>
+            ))}
+
+            <div>
+              <label className="block text-xs uppercase tracking-wider text-[#dbdbd7]/70 mb-1">
+                Body Copy
+              </label>
+              <textarea
+                rows={4}
+                value={editing.body ?? ""}
+                onChange={(e) =>
+                  setEditing({ ...editing, body: e.target.value })
+                }
+                className="w-full bg-[#0f0f0f] border border-[#5c5c5c] px-3 py-2 text-xs"
+              />
+            </div>
+
+            <div className="flex justify-end gap-3 pt-2">
+              <button
+                type="button"
+                onClick={() => setEditing(null)}
+                className="border border-[#5c5c5c] px-4 py-2 text-xs uppercase cursor-pointer"
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                className="bg-[#d9ff1c] text-[#0f0f0f] px-5 py-2 text-xs font-semibold uppercase flex items-center gap-2 cursor-pointer"
+              >
+                <Check className="w-4 h-4" />
+                Save Section
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
+    </div>
+  );
+}

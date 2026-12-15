@@ -1,36 +1,54 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# TD_Axis / Tommy Jacobson — Database-Driven Portfolio & CMS
 
-## Getting Started
+Pixel-accurate Next.js App Router replication of `https://td-axis.framer.website/` backed by a normalized **TiDB Cloud (MySQL-compatible)** database and a full-featured **Admin CMS**.
 
-First, run the development server:
+## Stack
+- **Frontend**: Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS v4, Framer Motion, Lenis, Lucide React
+- **Backend & Database**: Next.js Route Handlers + Server Components, TiDB Cloud (`mysql2/promise` singleton pool)
+- **Media**: Cloudinary (optional multipart upload) + HTTPS URL Media Library
+- **Hosting**: Vercel + TiDB Cloud Serverless
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+## Quick Start
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+1. **Install dependencies**:
+   ```bash
+   npm install
+   ```
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+2. **Configure environment variables**:
+   Copy `.env.example` to `.env.local` and fill in your TiDB Cloud credentials, `AUTH_SECRET` (32+ chars), `ADMIN_SEED_EMAIL`, `ADMIN_SEED_PASSWORD`, and optional Cloudinary keys.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+3. **Run database migrations & seed**:
+   ```bash
+   npm run db:migrate
+   npm run db:seed
+   ```
 
-## Learn More
+4. **Start local development**:
+   ```bash
+   npm run dev
+   ```
+   - Public website: `http://localhost:3000`
+   - Admin CMS: `http://localhost:3000/admin/login`
 
-To learn more about Next.js, take a look at the following resources:
+5. **Quality checks**:
+   ```bash
+   npm run typecheck
+   npm run lint
+   npm run build
+   ```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Documentation
+- [Reference Audit](docs/reference-audit.md)
+- [Page Structure](docs/page-structure.md)
+- [Design System](docs/design-system.md)
+- [Typography Audit](docs/typography-audit.md)
+- [Animation Inventory](docs/animation-inventory.md)
+- [Responsive Audit](docs/responsive-audit.md)
+- [Asset Inventory](docs/asset-inventory.md)
+- [Content Inventory](docs/content-inventory.md)
+- [Technical Architecture](docs/technical-architecture.md)
+- [Database Schema & Setup](docs/database-setup.md)
+- [Admin Guide](docs/admin-guide.md)
+- [Deployment Guide](docs/deployment-guide.md)
+- [Testing Report](docs/testing-report.md)
