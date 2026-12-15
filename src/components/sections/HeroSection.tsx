@@ -1,8 +1,10 @@
 "use client";
 
+import { useRef } from "react";
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import RollingText from "@/components/animations/RollingText";
+import HeroFluidCanvas from "@/components/animations/HeroFluidCanvas";
 import { isMotionEnabled } from "@/lib/motion";
 import type { PageSection, SiteSettings } from "@/types/cms";
 
@@ -15,15 +17,20 @@ export default function HeroSection({
   settings: SiteSettings;
   children?: React.ReactNode;
 }) {
+  const sectionRef = useRef<HTMLElement>(null);
+  const motionOn = isMotionEnabled(settings);
   const lines = (section.heading || "WE EVOLOVE\nBRANDS FORWARD").split("\n");
   const line1 = lines[0] || "";
   const line2 = lines[1] || "";
 
   return (
-    <section className="relative min-h-[85vh] lg:min-h-screen bg-[var(--canvas-dark,#0f0f0f)] text-[#dbdbd7] flex flex-col justify-between overflow-hidden">
-      {/* Background Portrait */}
+    <section
+      ref={sectionRef}
+      className="relative min-h-[85vh] lg:min-h-screen bg-[var(--canvas-dark,#0f0f0f)] text-[#dbdbd7] flex flex-col justify-between overflow-hidden"
+    >
+      {/* Background Portrait + Interactive WebGL Fluid Distortion */}
       {section.media_url && (
-        <div className="absolute inset-0 z-0">
+        <div className="absolute inset-0 z-0 overflow-hidden">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src={section.media_url}
@@ -31,6 +38,12 @@ export default function HeroSection({
             loading="eager"
             className="w-full h-full object-cover object-center opacity-80"
           />
+          <HeroFluidCanvas
+            imageUrl={section.media_url}
+            containerRef={sectionRef}
+            enabled={motionOn}
+          />
+          {motionOn && <div aria-hidden="true" className="hero-grain" />}
           <div className="absolute inset-0 bg-gradient-to-t from-[#0f0f0f]/80 via-[#0f0f0f]/25 to-[#0f0f0f]/50" />
         </div>
       )}
