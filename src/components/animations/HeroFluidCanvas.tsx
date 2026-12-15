@@ -157,6 +157,9 @@ const OUTPUT_SHADER = `
     imgUv += vec2(fluid.x, -fluid.y) * u_disturb_power;
     imgUv = clamp(imgUv, 0.001, 0.999);
     vec4 color = texture2D(u_image_texture, imgUv);
+    // Subtle water-surface specular highlight from fluid curl/magnitude
+    float ripple = clamp(length(fluid) * 0.14, 0.0, 0.12);
+    color.rgb += vec3(ripple);
     gl_FragColor = color;
   }
 `;
@@ -234,10 +237,12 @@ export default function HeroFluidCanvas({
   imageUrl,
   containerRef,
   enabled = true,
+  onReady,
 }: {
   imageUrl: string;
   containerRef: React.RefObject<HTMLElement | null>;
   enabled?: boolean;
+  onReady?: () => void;
 }) {
   const prefersReduced = useReducedMotion();
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -251,27 +256,50 @@ export default function HeroFluidCanvas({
     const container = containerRef.current;
     if (!canvas || !container) return;
 
-    const gl = canvas.getContext("webgl", {
+    const gl2 = canvas.getContext("webgl2", {
       alpha: true,
       antialias: false,
       depth: false,
       stencil: false,
       preserveDrawingBuffer: false,
     });
+    const gl1 = gl2
+      ? null
+      : canvas.getContext("webgl", {
+          alpha: true,
+          antialias: false,
+          depth: false,
+          stencil: false,
+          preserveDrawingBuffer: false,
+        });
+    const gl: WebGLRenderingContext | WebGL2RenderingContext | null = gl2 || gl1;
     if (!gl) return;
 
-    const floatExt = gl.getExtension("OES_texture_float");
-    const floatLinear = gl.getExtension("OES_texture_float_linear");
-    const halfFloatExt = gl.getExtension("OES_texture_half_float");
-    const halfFloatLinear = gl.getExtension("OES_texture_half_float_linear");
-
+    let internalFormat: number = gl.RGBA;
     let texType: number = gl.UNSIGNED_BYTE;
-    if (floatExt && floatLinear) {
-      texType = gl.FLOAT;
-    } else if (halfFloatExt && halfFloatLinear) {
-      texType = halfFloatExt.HALF_FLOAT_OES;
+
+    if (gl2) {
+      const colorBufferFloat = gl2.getExtension("EXT_color_buffer_float");
+      gl2.getExtension("OES_texture_float_linear");
+      if (colorBufferFloat) {
+        internalFormat = gl2.RGBA16F;
+        texType = gl2.HALF_FLOAT;
+      } else {
+        return;
+      }
     } else {
-      return;
+      const floatExt = gl.getExtension("OES_texture_float");
+      const floatLinear = gl.getExtension("OES_texture_float_linear");
+      const halfFloatExt = gl.getExtension("OES_texture_half_float");
+      const halfFloatLinear = gl.getExtension("OES_texture_half_float_linear");
+
+      if (halfFloatExt && halfFloatLinear) {
+        texType = halfFloatExt.HALF_FLOAT_OES;
+      } else if (floatExt && floatLinear) {
+        texType = gl.FLOAT;
+      } else {
+        return;
+      }
     }
 
     const splatProg = createProgram(gl, VERTEX_SHADER, SPLAT_SHADER);
@@ -316,7 +344,17 @@ export default function HeroFluidCanvas({
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, w, h, 0, gl.RGBA, type, null);
+      gl.texImage2D(
+        gl.TEXTURE_2D,
+        0,
+        internalFormat,
+        w,
+        h,
+        0,
+        gl.RGBA,
+        type,
+        null
+      );
 
       gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
       gl.framebufferTexture2D(
@@ -362,19 +400,11 @@ export default function HeroFluidCanvas({
       };
     }
 
-    // Verify FBO support with selected texType, fallback to half-float if needed
+    // Verify FBO support with selected texType
     const simRes = 128;
     const probe = createFBO(4, 4, texType);
     if (!probe) {
-      if (halfFloatExt && halfFloatLinear) {
-        texType = halfFloatExt.HALF_FLOAT_OES;
-        const halfProbe = createFBO(4, 4, texType);
-        if (!halfProbe) return;
-        gl.deleteTexture(halfProbe.texture);
-        gl.deleteFramebuffer(halfProbe.fbo);
-      } else {
-        return;
-      }
+      return;
     } else {
       gl.deleteTexture(probe.texture);
       gl.deleteFramebuffer(probe.fbo);
@@ -416,6 +446,8 @@ export default function HeroFluidCanvas({
     // Load portrait texture
     const imgTex = gl.createTexture();
     let imgRatio = 16 / 9;
+    let imgLoaded = false;
+    let notifiedReady = false;
     let disposed = false;
 
     const img = new Image();
@@ -423,13 +455,14 @@ export default function HeroFluidCanvas({
     img.onload = () => {
       if (disposed || !gl || !imgTex) return;
       imgRatio = img.naturalWidth / Math.max(1, img.naturalHeight);
+      gl.activeTexture(gl.TEXTURE1);
       gl.bindTexture(gl.TEXTURE_2D, imgTex);
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img);
-      setReady(true);
+      imgLoaded = true;
     };
     img.src = imageUrl;
 
@@ -443,8 +476,10 @@ export default function HeroFluidCanvas({
       const nx = (clientX - rect.left) / Math.max(1, rect.width);
       const ny = 1 - (clientY - rect.top) / Math.max(1, rect.height);
       if (hasPrev) {
-        pointer.dx = (nx - pointer.x) * 12;
-        pointer.dy = (ny - pointer.y) * 12;
+        const rawDx = (nx - pointer.x) * 28;
+        const rawDy = (ny - pointer.y) * 28;
+        pointer.dx = Math.max(-2.5, Math.min(2.5, rawDx));
+        pointer.dy = Math.max(-2.5, Math.min(2.5, rawDy));
       }
       pointer.x = nx;
       pointer.y = ny;
@@ -468,10 +503,10 @@ export default function HeroFluidCanvas({
     let rafId = 0;
     let lastTime = performance.now();
 
-    // Reference defaults: cursorSize=0.5, cursorPower=0.5, distortionPower=0.4
-    const cursorSize = 0.0075;
-    const cursorPower = 14;
-    const distortionPower = 0.065;
+    // Tuned for visible, silky water-ripple distortion matching the Framer hero
+    const cursorSize = 0.014;
+    const cursorPower = 26;
+    const distortionPower = 0.14;
 
     function bindProgram(p: NonNullable<ReturnType<typeof createProgram>>) {
       if (!gl) return;
@@ -487,7 +522,7 @@ export default function HeroFluidCanvas({
       const dt = Math.min((now - lastTime) / 1000, 0.033);
       lastTime = now;
 
-      if (velocity && output && pressure && divergence && imgTex) {
+      if (imgLoaded && velocity && output && pressure && divergence && imgTex) {
         const ratio = canvas.width / Math.max(1, canvas.height);
 
         if (pointer.moved) {
@@ -513,8 +548,8 @@ export default function HeroFluidCanvas({
           gl.bindTexture(gl.TEXTURE_2D, output.read.texture);
           gl.uniform3f(
             splatProg!.uniforms.u_point_value,
-            pointer.dx * 0.65,
-            pointer.dy * 0.65,
+            pointer.dx * 2.2,
+            pointer.dy * 2.2,
             0
           );
           blit(output.write);
@@ -563,7 +598,7 @@ export default function HeroFluidCanvas({
         gl.bindTexture(gl.TEXTURE_2D, velocity.read.texture);
         gl.uniform1i(advProg!.uniforms.u_input_texture, 0);
         gl.uniform1f(advProg!.uniforms.u_dt, dt);
-        gl.uniform1f(advProg!.uniforms.u_dissipation, 0.975);
+        gl.uniform1f(advProg!.uniforms.u_dissipation, 0.985);
         blit(velocity.write);
         velocity.swap();
 
@@ -574,7 +609,7 @@ export default function HeroFluidCanvas({
         gl.uniform1i(advProg!.uniforms.u_input_texture, 1);
         gl.activeTexture(gl.TEXTURE1);
         gl.bindTexture(gl.TEXTURE_2D, output.read.texture);
-        gl.uniform1f(advProg!.uniforms.u_dissipation, 0.97);
+        gl.uniform1f(advProg!.uniforms.u_dissipation, 0.982);
         blit(output.write);
         output.swap();
 
@@ -590,6 +625,12 @@ export default function HeroFluidCanvas({
         gl.uniform1f(outProg!.uniforms.u_img_ratio, imgRatio);
         gl.uniform1f(outProg!.uniforms.u_disturb_power, distortionPower);
         blit(null);
+
+        if (!notifiedReady) {
+          notifiedReady = true;
+          setReady(true);
+          onReady?.();
+        }
       }
 
       rafId = requestAnimationFrame(step);
@@ -606,7 +647,7 @@ export default function HeroFluidCanvas({
       if (imgTex) gl.deleteTexture(imgTex);
       if (quadBuf) gl.deleteBuffer(quadBuf);
     };
-  }, [active, containerRef, imageUrl]);
+  }, [active, containerRef, imageUrl, onReady]);
 
   if (!active) return null;
 

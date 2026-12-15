@@ -51,8 +51,8 @@ export default function SiteHeader({
           aria-label="Primary"
           className="w-full px-6 pt-6 pb-4 lg:h-[144px] lg:px-[48px] lg:pt-[32px] lg:pb-0 flex items-start justify-between gap-2 bg-transparent"
         >
-          {/* Column 1: TJ Logo */}
-          <div className="lg:w-[22%] shrink-0">
+          {/* Column 1: TJ Logo (18% width matching Framer .framer-1oa4p7q) */}
+          <div className="lg:w-[18%] shrink-0">
             <Link
               href="/"
               aria-label={settings.site_name}
@@ -62,37 +62,40 @@ export default function SiteHeader({
             </Link>
           </div>
 
-          {/* Column 2: Role Lines (Desktop) */}
-          <div className="hidden lg:block lg:w-[28%]">
-            <h3 className="font-display text-[28px] font-semibold leading-[1.1em] tracking-[-0.04em] uppercase">
-              {settings.role_line_1}
-            </h3>
-            <h3 className="font-display text-[28px] font-semibold leading-[1.1em] tracking-[-0.04em] uppercase">
-              {settings.role_line_2}
-            </h3>
-          </div>
+          {/* Middle Group: Role Lines + Nav Links (flex: 2 0 0, gap: 80px matching Framer .framer-1edov7g) */}
+          <div className="hidden lg:flex lg:flex-1 lg:items-start lg:gap-[80px]">
+            {/* Column 2: Role Lines */}
+            <div className="flex-1">
+              <h3 className="font-display text-[28px] font-semibold leading-[1.08em] tracking-[-0.04em] uppercase">
+                {settings.role_line_1}
+              </h3>
+              <h3 className="font-display text-[28px] font-semibold leading-[1.08em] tracking-[-0.04em] uppercase">
+                {settings.role_line_2}
+              </h3>
+            </div>
 
-          {/* Column 3: Vertical Nav Links (Desktop) */}
-          <div className="hidden lg:flex lg:flex-col lg:w-[28%] items-start">
-            {headerNav.map((item) => (
-              <Link
-                key={item.id}
-                href={item.href}
-                target={item.open_in_new_tab ? "_blank" : undefined}
-                rel={item.open_in_new_tab ? "noopener noreferrer" : undefined}
-                className="font-display text-[28px] font-semibold leading-[1.1em] tracking-[-0.04em] uppercase"
-              >
-                <RollingText
-                  text={item.label}
-                  enabled={isMotionEnabled(settings)}
-                />
-              </Link>
-            ))}
+            {/* Column 3: Vertical Nav Links (tight stack, gap: 0) */}
+            <div className="flex-1 flex flex-col items-start gap-0">
+              {headerNav.map((item) => (
+                <Link
+                  key={item.id}
+                  href={item.href}
+                  target={item.open_in_new_tab ? "_blank" : undefined}
+                  rel={item.open_in_new_tab ? "noopener noreferrer" : undefined}
+                  className="inline-flex font-display text-[28px] font-semibold leading-[1.05em] tracking-[-0.04em] uppercase"
+                >
+                  <RollingText
+                    text={item.label}
+                    enabled={isMotionEnabled(settings)}
+                  />
+                </Link>
+              ))}
+            </div>
           </div>
 
           {/* Column 4: Copyright (Desktop) */}
-          <div className="hidden lg:block lg:w-[22%] text-right">
-            <span className="font-display text-[28px] font-semibold leading-[1.1em] tracking-[-0.04em] uppercase">
+          <div className="hidden lg:block shrink-0 text-right pl-6">
+            <span className="font-display text-[28px] font-semibold leading-[1.08em] tracking-[-0.04em] uppercase">
               {settings.copyright_text}
             </span>
           </div>
