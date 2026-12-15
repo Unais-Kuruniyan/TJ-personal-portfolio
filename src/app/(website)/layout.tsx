@@ -3,6 +3,7 @@ import { connection } from "next/server";
 import SmoothScroll from "@/components/animations/SmoothScroll";
 import PageLoader from "@/components/animations/PageLoader";
 import PageTransition from "@/components/animations/PageTransition";
+import CustomCursor from "@/components/animations/CustomCursor";
 import { isMotionEnabled } from "@/lib/motion";
 import { getSiteSettings } from "@/lib/services/public-data";
 
@@ -41,6 +42,7 @@ async function WebsiteThemeWrapper({
     >
       {motionOn && <PageLoader durationMs={settings.hero_reveal_duration_ms} />}
       {motionOn && <PageTransition />}
+      <CustomCursor enabled={motionOn} />
       <SmoothScroll enabled={motionOn} />
       {children}
     </div>

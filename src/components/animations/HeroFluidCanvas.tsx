@@ -158,7 +158,7 @@ const OUTPUT_SHADER = `
     imgUv = clamp(imgUv, 0.001, 0.999);
     vec4 color = texture2D(u_image_texture, imgUv);
     // Subtle water-surface specular highlight from fluid curl/magnitude
-    float ripple = clamp(length(fluid) * 0.14, 0.0, 0.12);
+    float ripple = clamp(length(fluid) * 0.04, 0.0, 0.04);
     color.rgb += vec3(ripple);
     gl_FragColor = color;
   }
@@ -476,10 +476,10 @@ export default function HeroFluidCanvas({
       const nx = (clientX - rect.left) / Math.max(1, rect.width);
       const ny = 1 - (clientY - rect.top) / Math.max(1, rect.height);
       if (hasPrev) {
-        const rawDx = (nx - pointer.x) * 28;
-        const rawDy = (ny - pointer.y) * 28;
-        pointer.dx = Math.max(-2.5, Math.min(2.5, rawDx));
-        pointer.dy = Math.max(-2.5, Math.min(2.5, rawDy));
+        const rawDx = (nx - pointer.x) * 16;
+        const rawDy = (ny - pointer.y) * 16;
+        pointer.dx = Math.max(-1.4, Math.min(1.4, rawDx));
+        pointer.dy = Math.max(-1.4, Math.min(1.4, rawDy));
       }
       pointer.x = nx;
       pointer.y = ny;
@@ -503,10 +503,10 @@ export default function HeroFluidCanvas({
     let rafId = 0;
     let lastTime = performance.now();
 
-    // Tuned for visible, silky water-ripple distortion matching the Framer hero
-    const cursorSize = 0.014;
-    const cursorPower = 26;
-    const distortionPower = 0.14;
+    // Tuned for a gentle, fluent water-ripple transition
+    const cursorSize = 0.018;
+    const cursorPower = 12;
+    const distortionPower = 0.045;
 
     function bindProgram(p: NonNullable<ReturnType<typeof createProgram>>) {
       if (!gl) return;
@@ -548,8 +548,8 @@ export default function HeroFluidCanvas({
           gl.bindTexture(gl.TEXTURE_2D, output.read.texture);
           gl.uniform3f(
             splatProg!.uniforms.u_point_value,
-            pointer.dx * 2.2,
-            pointer.dy * 2.2,
+            pointer.dx * 0.85,
+            pointer.dy * 0.85,
             0
           );
           blit(output.write);
