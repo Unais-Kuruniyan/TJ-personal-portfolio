@@ -27,19 +27,21 @@ export async function generateMetadata(): Promise<Metadata> {
 
 async function BlogPageContent() {
   await connection();
-  const [settings, navItems, socialLinks, posts, homeSections] =
+  const [settings, navItems, socialLinks, posts, homeSections, blogSections] =
     await Promise.all([
       getSiteSettings(),
       getNavigationItems(),
       getSocialLinks(),
       getPublishedBlogPosts(),
       getPageSections("/"),
+      getPageSections("/blog"),
     ]);
 
   const headerNav = navItems.filter((n) => n.location === "header");
   const footerNav = navItems.filter((n) => n.location === "footer");
   const mobileNav = navItems.filter((n) => n.location === "mobile_drawer");
   const contactSec = homeSections.find((s) => s.section_key === "contact_cta");
+  const heroSec = blogSections.find((s) => s.section_key === "blog_hero");
 
   return (
     <main className="flex-1 bg-[var(--canvas-dark,#0f0f0f)] text-[var(--surface-light,#dbdbd7)]">
@@ -52,7 +54,7 @@ async function BlogPageContent() {
 
       <section className="px-6 lg:px-[80px] pt-14 pb-24 lg:pt-28 lg:pb-36 space-y-16 lg:space-y-24">
         <h1 className="font-display font-semibold uppercase text-center text-[clamp(3.6rem,12vw,11.25rem)] leading-[1em] tracking-[-0.06em] max-w-6xl mx-auto">
-          THOUGHTS FROM THE STUDIO
+          {heroSec?.heading || "THOUGHTS FROM THE STUDIO"}
         </h1>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-14 lg:gap-x-10 lg:gap-y-20">

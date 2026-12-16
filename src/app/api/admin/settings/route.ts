@@ -4,6 +4,7 @@ import { dbExecute, dbQuery } from "@/lib/db/pool";
 import { requireAdminApi } from "@/lib/auth/api-guard";
 import { siteSettingsSchema } from "@/lib/validations/cms";
 import { CACHE_TAGS, invalidatePublicTags } from "@/lib/cache-tags";
+import { cleanupReplacedMedia } from "@/lib/cloudinary";
 
 export async function GET() {
   const auth = await requireAdminApi();
@@ -29,6 +30,12 @@ export async function PUT(request: NextRequest) {
       );
     }
     const d = parsed.data;
+
+    const prevRows = await dbQuery<RowDataPacket[]>(
+      "SELECT logo_url, favicon_url FROM site_settings LIMIT 1"
+    );
+    const prevLogo = prevRows[0]?.logo_url ? String(prevRows[0].logo_url) : null;
+    const prevFavicon = prevRows[0]?.favicon_url ? String(prevRows[0].favicon_url) : null;
 
     await dbExecute(
       `UPDATE site_settings SET
@@ -66,6 +73,8 @@ export async function PUT(request: NextRequest) {
     );
 
     invalidatePublicTags([CACHE_TAGS.SITE_SETTINGS], ["/", "/about", "/projects", "/blog", "/contact"]);
+    await cleanupReplacedMedia(prevLogo, d.logo_url);
+    await cleanupReplacedMedia(prevFavicon, d.favicon_url);
     return NextResponse.json({ ok: true });
   } catch (err) {
     console.error("Settings update error:", err);

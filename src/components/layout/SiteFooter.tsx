@@ -1,5 +1,6 @@
 import Link from "next/link";
 import RollingText from "@/components/animations/RollingText";
+import BrandMark from "@/components/layout/BrandMark";
 import { isMotionEnabled } from "@/lib/motion";
 import type { NavigationItem, SiteSettings, SocialLink } from "@/types/cms";
 
@@ -20,19 +21,7 @@ export default function SiteFooter({
         {/* Brand Mark */}
         <div>
           <Link href="/" aria-label={settings.site_name} className="inline-block">
-            <svg
-              viewBox="0 0 46 61"
-              fill="none"
-              xmlns="http://www.w3.org/2000/svg"
-              className="w-[46px] h-[61px]"
-              aria-hidden="true"
-            >
-              <path d="M0 0H28V10H19V61H9V10H0V0Z" fill="currentColor" />
-              <path
-                d="M36 0H46V43C46 53.5 39.5 61 28.5 61C25.5 61 23 60.3 21 59.3V49.2C22.8 50.2 25 51 27.6 51C32.8 51 36 47.7 36 41.8V0Z"
-                fill="currentColor"
-              />
-            </svg>
+            <BrandMark settings={settings} />
           </Link>
         </div>
 

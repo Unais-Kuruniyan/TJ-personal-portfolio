@@ -6,6 +6,7 @@ import { ArrowUpRight } from "lucide-react";
 import RollingText from "@/components/animations/RollingText";
 import HeroFluidCanvas from "@/components/animations/HeroFluidCanvas";
 import { isMotionEnabled } from "@/lib/motion";
+import { getOptimizedImageUrl } from "@/lib/media";
 import type { PageSection, SiteSettings } from "@/types/cms";
 
 export default function HeroSection({
@@ -24,6 +25,10 @@ export default function HeroSection({
   const lines = (section.heading || "WE EVOLOVE\nBRANDS FORWARD").split("\n");
   const line1 = lines[0] || "";
   const line2 = lines[1] || "";
+  const heroMediaUrl = getOptimizedImageUrl(section.media_url, {
+    width: 1920,
+    fallbackKey: "section:hero",
+  });
 
   return (
     <section
@@ -31,11 +36,11 @@ export default function HeroSection({
       className="relative min-h-[85vh] lg:min-h-screen bg-[var(--canvas-black,#000000)] text-[#dbdbd7] flex flex-col justify-between overflow-hidden"
     >
       {/* Background Portrait + Interactive WebGL Fluid Distortion */}
-      {section.media_url && (
+      {heroMediaUrl && (
         <div className="absolute inset-0 z-0 overflow-hidden">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
-            src={section.media_url}
+            src={heroMediaUrl}
             alt={section.heading || "Hero portrait"}
             loading="eager"
             className={`w-full h-full object-cover object-center transition-opacity duration-300 ${
@@ -43,7 +48,7 @@ export default function HeroSection({
             }`}
           />
           <HeroFluidCanvas
-            imageUrl={section.media_url}
+            imageUrl={heroMediaUrl}
             containerRef={sectionRef}
             enabled={motionOn}
             onReady={handleFluidReady}

@@ -4,29 +4,9 @@ import { useState } from "react";
 import Link from "next/link";
 import { AnimatePresence, motion } from "framer-motion";
 import RollingText from "@/components/animations/RollingText";
+import BrandMark from "@/components/layout/BrandMark";
 import { isMotionEnabled } from "@/lib/motion";
 import type { NavigationItem, SiteSettings } from "@/types/cms";
-
-function BrandMarkSvg({ className = "" }: { className?: string }) {
-  return (
-    <svg
-      viewBox="0 0 46 61"
-      fill="none"
-      xmlns="http://www.w3.org/2000/svg"
-      className={className}
-      aria-hidden="true"
-    >
-      <path
-        d="M0 0H28V10H19V61H9V10H0V0Z"
-        fill="currentColor"
-      />
-      <path
-        d="M36 0H46V43C46 53.5 39.5 61 28.5 61C25.5 61 23 60.3 21 59.3V49.2C22.8 50.2 25 51 27.6 51C32.8 51 36 47.7 36 41.8V0Z"
-        fill="currentColor"
-      />
-    </svg>
-  );
-}
 
 export default function SiteHeader({
   settings,
@@ -58,7 +38,7 @@ export default function SiteHeader({
               aria-label={settings.site_name}
               className="inline-block hover:opacity-80 transition-opacity"
             >
-              <BrandMarkSvg className="w-[36px] h-[48px] lg:w-[46px] lg:h-[61px]" />
+              <BrandMark settings={settings} />
             </Link>
           </div>
 
@@ -125,7 +105,7 @@ export default function SiteHeader({
               onClick={() => setDrawerOpen(false)}
               className="w-[13%] bg-[var(--backdrop-dark,#0505054d)] pt-6 pl-6"
             >
-              <BrandMarkSvg className="w-[34px] h-[46px] text-[#dbdbd7]" />
+              <BrandMark settings={settings} className="text-[#dbdbd7]" />
             </motion.div>
 
             <motion.aside

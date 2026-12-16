@@ -4,6 +4,7 @@ import { dbExecute, dbQuery } from "@/lib/db/pool";
 import { requireAdminApi } from "@/lib/auth/api-guard";
 import { pageSectionSchema } from "@/lib/validations/cms";
 import { CACHE_TAGS, invalidatePublicTags } from "@/lib/cache-tags";
+import { cleanupReplacedMedia } from "@/lib/cloudinary";
 
 export async function GET() {
   const auth = await requireAdminApi();
@@ -34,6 +35,15 @@ export async function PUT(request: NextRequest) {
     }
     const d = parsed.data;
 
+    const prevRows = await dbQuery<RowDataPacket[]>(
+      "SELECT media_url, secondary_media_url FROM page_sections WHERE id = ? LIMIT 1",
+      [d.id]
+    );
+    const prevMedia = prevRows[0]?.media_url ? String(prevRows[0].media_url) : null;
+    const prevSecondary = prevRows[0]?.secondary_media_url
+      ? String(prevRows[0].secondary_media_url)
+      : null;
+
     await dbExecute(
       `UPDATE page_sections SET
         eyebrow = ?, heading = ?, subheading = ?, body = ?,
@@ -56,6 +66,8 @@ export async function PUT(request: NextRequest) {
     );
 
     invalidatePublicTags([CACHE_TAGS.PAGES], ["/", "/about", "/projects", "/blog", "/contact"]);
+    await cleanupReplacedMedia(prevMedia, d.media_url);
+    await cleanupReplacedMedia(prevSecondary, d.secondary_media_url);
     return NextResponse.json({ ok: true });
   } catch (err) {
     console.error("Section update error:", err);

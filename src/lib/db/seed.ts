@@ -112,8 +112,31 @@ async function seedNavigationAndSocials() {
 }
 
 async function seedPagesAndSections() {
-  const existing = await dbQuery<RowDataPacket[]>("SELECT id FROM pages LIMIT 1");
-  if (existing.length > 0) return;
+  const existing = await dbQuery<RowDataPacket[]>("SELECT id, slug FROM pages");
+  if (existing.length > 0) {
+    const pageIdMap = new Map<string, number>(
+      existing.map((r) => [String(r.slug), Number(r.id)])
+    );
+    const projectsId = pageIdMap.get("/projects");
+    if (projectsId) {
+      await dbExecute(
+        `INSERT IGNORE INTO page_sections (
+          page_id, section_key, section_type, eyebrow, heading, subheading, body, sort_order, is_enabled
+        ) VALUES (?, 'projects_hero', 'hero', NULL, ?, NULL, NULL, 1, 1)`,
+        [projectsId, "SELECTED\nPROJECTS"]
+      );
+    }
+    const blogId = pageIdMap.get("/blog");
+    if (blogId) {
+      await dbExecute(
+        `INSERT IGNORE INTO page_sections (
+          page_id, section_key, section_type, eyebrow, heading, subheading, body, sort_order, is_enabled
+        ) VALUES (?, 'blog_hero', 'hero', NULL, ?, NULL, NULL, 1, 1)`,
+        [blogId, "THOUGHTS FROM THE STUDIO"]
+      );
+    }
+    return;
+  }
 
   await withTransaction(async (conn) => {
     const pages: Array<[string, string, "dark" | "light" | "lime"]> = [
@@ -144,7 +167,7 @@ async function seedPagesAndSections() {
         body: null,
         cta_label: "PROJECTS 2022-2025",
         cta_href: "/projects",
-        media_url: "https://framerusercontent.com/images/rho2iJxmjId3hQNU4AJs2vYxeI.jpg?width=1920&height=1080",
+        media_url: "",
         secondary_media_url: null,
         sort_order: 1,
       },
@@ -170,7 +193,7 @@ async function seedPagesAndSections() {
         body: "I help brands define how they look, speak, and show up. As a freelance consultant and creative director, I shape strategy, identity, and digital work that holds up over time.",
         cta_label: null,
         cta_href: null,
-        media_url: "https://framerusercontent.com/images/6qZGSKq9vol5yMLVhkaptucBWW4.png?width=256&height=256",
+        media_url: "",
         secondary_media_url: null,
         sort_order: 3,
       },
@@ -273,7 +296,7 @@ async function seedPagesAndSections() {
         heading: "TOMMY\nJACOBSON",
         subheading: "SHAPING HOW BRANDS LOOK, SPEAK, AND EXIST",
         body: null,
-        media_url: "https://framerusercontent.com/images/mjnO04DiymMWxKj9xBE79n0qM0A.jpg?width=648&height=1080",
+        media_url: "",
         sort_order: 1,
       },
       {
@@ -338,6 +361,22 @@ async function seedPagesAndSections() {
         "Feel free to reach out and inquire about appointment or ask a question. Fill out the form with a short description of your idea, including placement and approximate size.",
       ]
     );
+
+    const projectsId = pageIdMap.get("/projects")!;
+    await conn.execute(
+      `INSERT INTO page_sections (
+        page_id, section_key, section_type, eyebrow, heading, sort_order, is_enabled
+      ) VALUES (?, 'projects_hero', 'hero', NULL, ?, 1, 1)`,
+      [projectsId, "SELECTED\nPROJECTS"]
+    );
+
+    const blogId = pageIdMap.get("/blog")!;
+    await conn.execute(
+      `INSERT INTO page_sections (
+        page_id, section_key, section_type, eyebrow, heading, sort_order, is_enabled
+      ) VALUES (?, 'blog_hero', 'hero', NULL, ?, 1, 1)`,
+      [blogId, "THOUGHTS FROM THE STUDIO"]
+    );
   });
 }
 
@@ -346,12 +385,12 @@ async function seedClientLogos() {
   if (existing.length > 0) return;
 
   const logos = [
-    ["Goipsum", "https://framerusercontent.com/images/PKgjZhXrUMJ9mIQd3VBbuz3cp9w.svg", "Goipsum logo", 1],
-    ["Amara", "https://framerusercontent.com/images/X7SRcS2kCuB6raVPZOIcIOUwzCA.svg", "Amara logo", 2],
-    ["Liva", "https://framerusercontent.com/images/ZgbEvoQ78n6uLlKdONkdgsQvI.svg", "Liva logo", 3],
-    ["Kyan", "https://framerusercontent.com/images/LnreWnHO7wuQohWoyxakIBrvSw0.svg", "Kyan logo", 4],
-    ["LGPSM", "https://framerusercontent.com/images/nXtiMPAq35jvmMg1vdq5TCS5Crg.svg", "LGPSM logo", 5],
-    ["Logoipsum", "https://framerusercontent.com/images/PknVJkUX7FzaohRL4qJ8mHFliw.svg", "Logoipsum logo", 6],
+    ["Goipsum", "", "Goipsum logo", 1],
+    ["Amara", "", "Amara logo", 2],
+    ["Liva", "", "Liva logo", 3],
+    ["Kyan", "", "Kyan logo", 4],
+    ["LGPSM", "", "LGPSM logo", 5],
+    ["Logoipsum", "", "Logoipsum logo", 6],
   ];
   for (const [name, url, alt, order] of logos) {
     await dbExecute(
@@ -375,7 +414,7 @@ async function seedProjects() {
           "A kinetic visual identity, 3D asset system, and digital product experience built for a modern athletic community.",
         year: "2024",
         thumbnail_url:
-          "https://framerusercontent.com/images/cSox48DJKnYGp94pDZLZr4eK8.jpg?scale-down-to=2048",
+          "",
         deliverables: ["BOOKING FLOW", "MOBILE APP UI", "ADMIN DASHBOARD", "DESIGN TOKENS"],
         timeline_text: "2 MONTHS, AUG 23",
         external_cta_label: "DOWNLOAD THE APP",
@@ -395,7 +434,7 @@ async function seedProjects() {
           "End-to-end digital storefront, interactive 3D packaging showcase, and no-code launch architecture.",
         year: "2025",
         thumbnail_url:
-          "https://framerusercontent.com/images/qPkudtqW3QUB5V7Pac8xJo22A.jpg?scale-down-to=2048",
+          "",
         deliverables: ["WEB DESIGN", "3D PACKAGING", "NO-CODE BUILD", "DESIGN SYSTEM"],
         timeline_text: "6 WEEKS, JAN 25",
         external_cta_label: "VIEW LIVE SITE",
@@ -415,7 +454,7 @@ async function seedProjects() {
           "A vibrant identity system and product experience engineered to command shelf presence and social momentum.",
         year: "2025",
         thumbnail_url:
-          "https://framerusercontent.com/images/9ZQUATqYK8Kanq7tqQjV3szSLM.jpg?scale-down-to=2048",
+          "",
         deliverables: ["BRAND IDENTITY", "PACKAGING", "ART DIRECTION", "E-COMMERCE UI"],
         timeline_text: "3 MONTHS, MAR 25",
         external_cta_label: "EXPLORE CASE STUDY",
@@ -435,7 +474,7 @@ async function seedProjects() {
           "High-contrast editorial direction, custom 3D motion assets, and comprehensive brand guidelines.",
         year: "2026",
         thumbnail_url:
-          "https://framerusercontent.com/images/4jCHxxaEgl9hD3dfOiYKjiLPh4.jpg?scale-down-to=2048",
+          "",
         deliverables: ["BRAND GUIDELINES", "3D MOTION", "CAMPAIGN DIRECTION", "WEB UI"],
         timeline_text: "8 WEEKS, JAN 26",
         external_cta_label: "VIEW CAMPAIGN",
@@ -455,7 +494,7 @@ async function seedProjects() {
           "Visual identity, editorial curation, and responsive UX/UI for a collector motorsport platform.",
         year: "2025",
         thumbnail_url:
-          "https://framerusercontent.com/images/cSox48DJKnYGp94pDZLZr4eK8.jpg?scale-down-to=2048",
+          "",
         deliverables: ["VISUAL IDENTITY", "UX/UI", "EDITORIAL ARCHIVE", "DESIGN TOKENS"],
         timeline_text: "10 WEEKS, OCT 25",
         external_cta_label: "VISIT ARCHIVE",
@@ -543,7 +582,7 @@ async function seedServices() {
       seq: "01",
       title: "BRAND IDENTITY",
       price: "$3,000",
-      image: "https://framerusercontent.com/images/h2odWMGfala5pRxKzdXKoR8x8.png",
+      image: "",
       desc: "Built to give brands a clear point of view and a system they can actually use. Focused on creating a distinct visual direction that holds up across every touchpoint and stays consistent as the brand grows.",
       features: [
         "VISUAL SYSTEMS",
@@ -558,7 +597,7 @@ async function seedServices() {
       seq: "02",
       title: "DIGITAL DESIGN",
       price: "$1,500",
-      image: "https://framerusercontent.com/images/2o4B1xwRh8TCG6qcjoef2R999VA.png",
+      image: "",
       desc: "Designed to translate brand direction into clear, usable digital experiences. The focus is on structure, clarity, and systems that make products easier to navigate and maintain over time at scale.",
       features: [
         "WEBSITE DESIGN",
@@ -573,7 +612,7 @@ async function seedServices() {
       seq: "03",
       title: "CREATIVE DIRECTION",
       price: "$3,500",
-      image: "https://framerusercontent.com/images/vyXkAemG1ZqF3HvVswQrEAT3m4.png",
+      image: "",
       desc: "Guided to keep the work consistent, focused, and aligned as it scales. Ensures that every output follows a clear direction and maintains a strong and cohesive visual presence.",
       features: [
         "CAMPAIGN DIRECTION",
@@ -587,7 +626,7 @@ async function seedServices() {
       seq: "04",
       title: "BRAND STRATEGY",
       price: "$4,600",
-      image: "https://framerusercontent.com/images/CxYZVT0QzVbUKsFoPXCFlDVeINo.png",
+      image: "",
       desc: "Built to define what the brand stands for and how it positions itself clearly. Provides a foundation that guides decisions, messaging, and long-term direction.",
       features: [
         "BRAND ARCHITECTURE",
@@ -677,11 +716,11 @@ async function seedTestimonials() {
       3,
     ],
   ];
-  for (const [headline, quote, name, role, order] of items) {
+  for (const [headline, quote, clientName, designation, order] of items) {
     await dbExecute(
       `INSERT INTO testimonials (headline, quote, client_name, designation, avatar_url, sort_order, is_published)
-       VALUES (?, ?, ?, ?, 'https://framerusercontent.com/images/6qZGSKq9vol5yMLVhkaptucBWW4.png?width=256&height=256', ?, 1)`,
-      [headline, quote, name, role, order]
+       VALUES (?, ?, ?, ?, NULL, ?, 1)`,
+      [headline, quote, clientName, designation, order]
     );
   }
 }
@@ -699,7 +738,7 @@ async function seedBlogPosts() {
       content:
         "A strong brand launch is rarely about volume—it is about alignment. When positioning, typography, product UI, and campaign storytelling reinforce the same core truth, audiences remember you.\n\n- Start with a sharp point of view before designing assets.\n- Build modular design tokens so launch pages stay cohesive.\n- Sequence your rollout across owned channels before paid amplification.",
       cover:
-        "https://framerusercontent.com/images/cSox48DJKnYGp94pDZLZr4eK8.jpg?scale-down-to=2048",
+        "",
       tags: ["BRANDING", "SOCIAL MEDIA", "TECH"],
       date: "2026-01-15",
       order: 1,
@@ -712,7 +751,7 @@ async function seedBlogPosts() {
       content:
         "Great product design feels inevitable. By stripping away decorative friction and establishing unmistakable typographic hierarchy, users move directly toward their goal.\n\n- Prioritize legibility and contrast.\n- Let motion clarify state transitions rather than distract.",
       cover:
-        "https://framerusercontent.com/images/qPkudtqW3QUB5V7Pac8xJo22A.jpg?scale-down-to=2048",
+        "",
       tags: ["UX/UI", "PRODUCT", "SYSTEMS"],
       date: "2026-01-04",
       order: 2,
@@ -725,7 +764,7 @@ async function seedBlogPosts() {
       content:
         "Posting daily without an overarching creative thesis dilutes your brand. Treat every drop as a focused campaign with a clear visual hook and measurable intent.",
       cover:
-        "https://framerusercontent.com/images/9ZQUATqYK8Kanq7tqQjV3szSLM.jpg?scale-down-to=2048",
+        "",
       tags: ["CREATIVE DIRECTION", "CAMPAIGNS"],
       date: "2025-12-12",
       order: 3,
@@ -738,7 +777,7 @@ async function seedBlogPosts() {
       content:
         "Logos alone cannot carry a business. True brand equity lives in how your product feels, how your copy speaks, and how consistently your visual language shows up.",
       cover:
-        "https://framerusercontent.com/images/4jCHxxaEgl9hD3dfOiYKjiLPh4.jpg?scale-down-to=2048",
+        "",
       tags: ["BRANDING", "STRATEGY"],
       date: "2025-11-20",
       order: 4,
@@ -821,84 +860,7 @@ async function seedFaqsAndStats() {
 }
 
 async function seedMediaAndSeo() {
-  const mediaRows = await dbQuery<RowDataPacket[]>("SELECT id FROM media_assets LIMIT 1");
-  if (mediaRows.length === 0) {
-    const assets: Array<[string, string, string, string]> = [
-      [
-        "Hero Portrait",
-        "https://framerusercontent.com/images/rho2iJxmjId3hQNU4AJs2vYxeI.jpg?width=1920&height=1080",
-        "image/jpeg",
-        "Monochrome profile portrait in baseball cap",
-      ],
-      [
-        "About Hero Portrait",
-        "https://framerusercontent.com/images/mjnO04DiymMWxKj9xBE79n0qM0A.jpg?width=648&height=1080",
-        "image/jpeg",
-        "Tommy Jacobson monochrome studio portrait",
-      ],
-      [
-        "Tommy Jacobson Avatar",
-        "https://framerusercontent.com/images/6qZGSKq9vol5yMLVhkaptucBWW4.png?width=256&height=256",
-        "image/png",
-        "Tommy Jacobson avatar",
-      ],
-      [
-        "Fringe Sports Cover",
-        "https://framerusercontent.com/images/cSox48DJKnYGp94pDZLZr4eK8.jpg?scale-down-to=2048",
-        "image/jpeg",
-        "Fringe Sports campaign portrait",
-      ],
-      [
-        "Drink Co Cover",
-        "https://framerusercontent.com/images/qPkudtqW3QUB5V7Pac8xJo22A.jpg?scale-down-to=2048",
-        "image/jpeg",
-        "Drink Co visual showcase",
-      ],
-      [
-        "Sprey Zest Cover",
-        "https://framerusercontent.com/images/9ZQUATqYK8Kanq7tqQjV3szSLM.jpg?scale-down-to=2048",
-        "image/jpeg",
-        "Sprey Zest packaging design",
-      ],
-      [
-        "Fauxxx Cover",
-        "https://framerusercontent.com/images/4jCHxxaEgl9hD3dfOiYKjiLPh4.jpg?scale-down-to=2048",
-        "image/jpeg",
-        "Fauxxx editorial portrait",
-      ],
-      [
-        "Service 01 Brand Identity",
-        "https://framerusercontent.com/images/h2odWMGfala5pRxKzdXKoR8x8.png",
-        "image/png",
-        "Brand Identity editorial photography",
-      ],
-      [
-        "Service 02 Digital Design",
-        "https://framerusercontent.com/images/2o4B1xwRh8TCG6qcjoef2R999VA.png",
-        "image/png",
-        "Digital Design editorial photography",
-      ],
-      [
-        "Service 03 Creative Direction",
-        "https://framerusercontent.com/images/vyXkAemG1ZqF3HvVswQrEAT3m4.png",
-        "image/png",
-        "Creative Direction editorial photography",
-      ],
-      [
-        "Service 04 Brand Strategy",
-        "https://framerusercontent.com/images/CxYZVT0QzVbUKsFoPXCFlDVeINo.png",
-        "image/png",
-        "Brand Strategy editorial photography",
-      ],
-    ];
-    for (const [title, url, mime, alt] of assets) {
-      await dbExecute(
-        "INSERT INTO media_assets (title, url, mime_type, alt_text) VALUES (?, ?, ?, ?)",
-        [title, url, mime, alt]
-      );
-    }
-  }
-
+  // Images are kept in the local codebase (public/media/) until uploaded via Admin -> Cloudinary.
   const seoRows = await dbQuery<RowDataPacket[]>("SELECT id FROM seo_metadata LIMIT 1");
   if (seoRows.length === 0) {
     const seoEntries = [

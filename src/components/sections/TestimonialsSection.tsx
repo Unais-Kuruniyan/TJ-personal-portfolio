@@ -5,6 +5,7 @@ import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import Eyebrow from "@/components/ui/Eyebrow";
 import { EASE_OUT_EXPO, isMotionEnabled } from "@/lib/motion";
+import { getOptimizedImageUrl } from "@/lib/media";
 import type { PageSection, SiteSettings, TestimonialItem } from "@/types/cms";
 
 function LimeQuoteMark() {
@@ -98,18 +99,24 @@ export default function TestimonialsSection({
               transition={{ duration: 0.24, ease: EASE_OUT_EXPO }}
               className="relative w-full aspect-[4/5] max-w-[420px] lg:max-w-none overflow-hidden bg-[#1a1a1a]/10"
             >
-              {current.avatar_url ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img
-                  src={current.avatar_url}
-                  alt={current.client_name}
-                  className="h-full w-full object-cover object-top"
-                />
-              ) : (
-                <div className="h-full w-full flex items-center justify-center bg-[var(--canvas-dark,#0f0f0f)]/10 font-display text-[48px] font-semibold uppercase text-[var(--canvas-dark,#0f0f0f)]/40">
-                  {current.client_name.slice(0, 2)}
-                </div>
-              )}
+              {(() => {
+                const avatarSrc = getOptimizedImageUrl(current.avatar_url, {
+                  width: 800,
+                  fallbackKey: "testimonial:0",
+                });
+                return avatarSrc ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    src={avatarSrc}
+                    alt={current.client_name}
+                    className="h-full w-full object-cover object-top"
+                  />
+                ) : (
+                  <div className="h-full w-full flex items-center justify-center bg-[var(--canvas-dark,#0f0f0f)]/10 font-display text-[48px] font-semibold uppercase text-[var(--canvas-dark,#0f0f0f)]/40">
+                    {current.client_name.slice(0, 2)}
+                  </div>
+                );
+              })()}
             </motion.div>
           </AnimatePresence>
         </div>

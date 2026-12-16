@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { connection } from "next/server";
 import SiteHeader from "@/components/layout/SiteHeader";
 import SiteFooter from "@/components/layout/SiteFooter";
+import { getOptimizedImageUrl } from "@/lib/media";
 import ClientMarqueeSection from "@/components/sections/ClientMarqueeSection";
 import TestimonialsSection from "@/components/sections/TestimonialsSection";
 import ContactCtaSection from "@/components/sections/ContactCtaSection";
@@ -80,16 +81,22 @@ async function AboutPageContent() {
           theme="light"
         />
 
-        {heroSec?.media_url && (
-          <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src={heroSec.media_url}
-              alt={settings.site_name}
-              className="h-[78%] w-auto object-cover grayscale"
-            />
-          </div>
-        )}
+        {(() => {
+          const aboutHeroImg = getOptimizedImageUrl(heroSec?.media_url, {
+            width: 1200,
+            fallbackKey: "section:about_hero",
+          });
+          return aboutHeroImg ? (
+            <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={aboutHeroImg}
+                alt={settings.site_name}
+                className="h-[78%] w-auto object-cover grayscale"
+              />
+            </div>
+          ) : null;
+        })()}
 
         <div className="relative z-10 px-6 lg:px-[48px] pb-12 pt-8 flex flex-col justify-between flex-1">
           <h1 className="font-display font-semibold uppercase text-[clamp(4.2rem,14vw,12rem)] leading-[0.88em] tracking-[-0.07em] text-white mix-blend-difference my-auto">

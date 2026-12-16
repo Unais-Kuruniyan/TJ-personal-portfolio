@@ -1,9 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
-import { v2 as cloudinary } from "cloudinary";
 import { RowDataPacket } from "mysql2/promise";
 import { dbExecute, dbQuery } from "@/lib/db/pool";
 import { requireAdminApi } from "@/lib/auth/api-guard";
 import { isCloudinaryConfigured } from "@/lib/env";
+import { configureCloudinary, deleteFromCloudinary } from "@/lib/cloudinary";
 
 const ALLOWED_MIME = new Set([
   "image/jpeg",
@@ -89,11 +89,7 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    cloudinary.config({
-      cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
-      api_key: process.env.CLOUDINARY_API_KEY,
-      api_secret: process.env.CLOUDINARY_API_SECRET,
-    });
+    const cld = configureCloudinary();
 
     const buffer = Buffer.from(await file.arrayBuffer());
     const uploaded = await new Promise<{
@@ -103,7 +99,7 @@ export async function POST(request: NextRequest) {
       height?: number;
       bytes?: number;
     }>((resolve, reject) => {
-      const stream = cloudinary.uploader.upload_stream(
+      const stream = cld.uploader.upload_stream(
         {
           folder: "td-axis-cms",
           resource_type: file.type.startsWith("video/") ? "video" : "image",
@@ -143,8 +139,30 @@ export async function DELETE(request: NextRequest) {
   if (auth.error) return auth.error;
 
   const id = Number(request.nextUrl.searchParams.get("id"));
-  if (!id) return NextResponse.json({ error: "Missing id" }, { status: 400 });
+  const urlParam = request.nextUrl.searchParams.get("url");
 
-  await dbExecute("DELETE FROM media_assets WHERE id = ?", [id]);
-  return NextResponse.json({ ok: true });
+  if (id) {
+    const rows = await dbQuery<RowDataPacket[]>(
+      "SELECT url, public_id, mime_type FROM media_assets WHERE id = ? LIMIT 1",
+      [id]
+    );
+    if (rows[0]) {
+      const mime = String(rows[0].mime_type || "");
+      await deleteFromCloudinary({
+        publicId: rows[0].public_id ? String(rows[0].public_id) : null,
+        url: rows[0].url ? String(rows[0].url) : null,
+        resourceType: mime.startsWith("video/") ? "video" : "image",
+      });
+    }
+    await dbExecute("DELETE FROM media_assets WHERE id = ?", [id]);
+    return NextResponse.json({ ok: true });
+  }
+
+  if (urlParam) {
+    await deleteFromCloudinary({ url: urlParam });
+    await dbExecute("DELETE FROM media_assets WHERE url = ?", [urlParam]);
+    return NextResponse.json({ ok: true });
+  }
+
+  return NextResponse.json({ error: "Missing id or url" }, { status: 400 });
 }

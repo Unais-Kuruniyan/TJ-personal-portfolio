@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { Plus, Pencil, Trash2, Check, X, Search } from "lucide-react";
+import ImageUploadField from "@/components/admin/ImageUploadField";
 
 export type FieldType =
   | "text"
@@ -369,6 +370,15 @@ export default function CrudPage<T extends { id?: number }>({
                           </option>
                         ))}
                       </select>
+                    ) : f.type === "image" ? (
+                      <ImageUploadField
+                        value={String(val ?? "")}
+                        required={f.required}
+                        placeholder={f.placeholder}
+                        onChange={(nextUrl) =>
+                          setEditing({ ...editing, [f.key]: nextUrl })
+                        }
+                      />
                     ) : (
                       <input
                         type={f.type === "number" ? "number" : "text"}
@@ -386,16 +396,6 @@ export default function CrudPage<T extends { id?: number }>({
                         }
                         className="w-full bg-[#0f0f0f] border border-[#5c5c5c] px-3 py-2 text-xs text-[#dbdbd7] focus:outline-none focus:border-[#d9ff1c]"
                       />
-                    )}
-                    {f.type === "image" && Boolean(val) && (
-                      <div className="mt-2 border border-[#2b2b2b] p-2 bg-[#0f0f0f] inline-block">
-                        {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img
-                          src={String(val)}
-                          alt="Preview"
-                          className="h-20 w-auto object-cover"
-                        />
-                      </div>
                     )}
                     {f.helpText && (
                       <p className="text-[11px] text-[#dbdbd7]/50 mt-1">
