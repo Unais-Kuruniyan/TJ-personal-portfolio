@@ -88,7 +88,7 @@ export default function SiteFooter({
 
       {/* Giant Footer Wordmark */}
       <div className="w-full overflow-hidden">
-        <p className="font-display font-semibold uppercase tracking-[-0.06em] leading-[0.88em] text-[clamp(3.2rem,14.5vw,14.5rem)] whitespace-nowrap select-none">
+        <p className="font-display font-semibold uppercase tracking-[-0.06em] leading-[0.88em] text-[clamp(3.2rem,14.5vw,14.5rem)] whitespace-nowrap select-none text-center">
           {settings.footer_wordmark}
         </p>
       </div>
