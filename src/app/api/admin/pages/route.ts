@@ -17,7 +17,14 @@ export async function GET() {
     ),
   ]);
 
-  return NextResponse.json({ pages, sections });
+  return NextResponse.json({
+    pages,
+    sections: sections.map((s) => ({
+      ...s,
+      meta_json:
+        typeof s.meta_json === "string" ? JSON.parse(s.meta_json) : s.meta_json ?? null,
+    })),
+  });
 }
 
 export async function PUT(request: NextRequest) {
@@ -48,7 +55,7 @@ export async function PUT(request: NextRequest) {
       `UPDATE page_sections SET
         eyebrow = ?, heading = ?, subheading = ?, body = ?,
         cta_label = ?, cta_href = ?, media_url = ?, secondary_media_url = ?,
-        sort_order = ?, is_enabled = ?
+        meta_json = ?, sort_order = ?, is_enabled = ?
       WHERE id = ?`,
       [
         d.eyebrow || null,
@@ -59,6 +66,7 @@ export async function PUT(request: NextRequest) {
         d.cta_href || null,
         d.media_url || null,
         d.secondary_media_url || null,
+        d.meta_json ? JSON.stringify(d.meta_json) : null,
         d.sort_order,
         d.is_enabled ? 1 : 0,
         d.id,

@@ -82,6 +82,7 @@ export const pageSectionSchema = z.object({
   cta_href: z.string().trim().max(255).nullable().optional(),
   media_url: z.string().trim().max(1000).nullable().optional(),
   secondary_media_url: z.string().trim().max(1000).nullable().optional(),
+  meta_json: z.record(z.string(), z.unknown()).nullable().optional(),
   sort_order: z.coerce.number().int().default(0),
   is_enabled: z.boolean().default(true),
 });
