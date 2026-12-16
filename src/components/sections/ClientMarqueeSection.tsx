@@ -1,5 +1,6 @@
 import Eyebrow from "@/components/ui/Eyebrow";
 import { isMotionEnabled } from "@/lib/motion";
+import { getOptimizedImageUrl } from "@/lib/media";
 import type { ClientLogo, PageSection, SiteSettings } from "@/types/cms";
 
 export default function ClientMarqueeSection({
@@ -47,7 +48,10 @@ export default function ClientMarqueeSection({
                 >
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
-                    src={logo.logo_url}
+                    src={getOptimizedImageUrl(logo.logo_url, {
+                      width: 320,
+                      fallbackKey: `client:${logo.name}`,
+                    })}
                     alt={logo.alt_text || logo.name}
                     className="h-full w-auto object-contain"
                   />
@@ -77,14 +81,20 @@ export default function ClientMarqueeSection({
           {/* Author Bar */}
           <div className="mt-14 lg:mt-20 pt-8 border-t border-[var(--border-muted,#5c5c5c)] flex items-center justify-between gap-6">
             <div className="flex items-center gap-4">
-              {introSection.media_url && (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img
-                  src={introSection.media_url}
-                  alt={introSection.heading || "Author"}
-                  className="w-14 h-14 rounded-full object-cover grayscale shrink-0"
-                />
-              )}
+              {(() => {
+                const introImg = getOptimizedImageUrl(introSection.media_url, {
+                  width: 240,
+                  fallbackKey: "section:intro",
+                });
+                return introImg ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    src={introImg}
+                    alt={introSection.heading || "Author"}
+                    className="w-14 h-14 rounded-full object-cover grayscale shrink-0"
+                  />
+                ) : null;
+              })()}
               <div>
                 <p className="font-display text-[22px] lg:text-[26px] font-semibold uppercase leading-[1.1em] tracking-[-0.04em]">
                   {introSection.heading}

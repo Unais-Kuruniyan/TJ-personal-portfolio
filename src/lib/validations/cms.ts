@@ -4,6 +4,19 @@ const hexColorSchema = z
   .string()
   .regex(/^#[0-9a-fA-F]{6}$/, "Must be a valid 6-digit hex color");
 
+const mediaUrlSchema = z
+  .string()
+  .trim()
+  .max(1000)
+  .refine(
+    (v) =>
+      v === "" ||
+      v.startsWith("/") ||
+      v.startsWith("https://") ||
+      v.startsWith("http://"),
+    "Must be a valid URL or local /media path"
+  );
+
 export const loginSchema = z.object({
   email: z.string().email("Valid email is required"),
   password: z.string().min(1, "Password is required"),
@@ -25,8 +38,8 @@ export const siteSettingsSchema = z.object({
   contact_email: z.string().trim().email().max(255),
   contact_phone: z.string().trim().min(1).max(64),
   footer_wordmark: z.string().trim().min(1).max(120),
-  logo_url: z.string().trim().url().nullable().optional().or(z.literal("")),
-  favicon_url: z.string().trim().url().nullable().optional().or(z.literal("")),
+  logo_url: mediaUrlSchema.nullable().optional(),
+  favicon_url: mediaUrlSchema.nullable().optional(),
   color_canvas_dark: hexColorSchema,
   color_surface_charcoal: hexColorSchema,
   color_surface_light: hexColorSchema,
@@ -76,7 +89,7 @@ export const pageSectionSchema = z.object({
 export const clientLogoSchema = z.object({
   id: z.number().int().positive().optional(),
   name: z.string().trim().min(1).max(120),
-  logo_url: z.string().trim().url().max(1000),
+  logo_url: mediaUrlSchema.default(""),
   alt_text: z.string().trim().max(255).default(""),
   sort_order: z.coerce.number().int().default(0),
   is_published: z.boolean().default(true),
@@ -94,8 +107,8 @@ export const projectSchema = z.object({
   subtitle: z.string().trim().min(1).max(1000),
   description: z.string().trim().min(1).max(5000),
   year: z.string().trim().min(2).max(16),
-  thumbnail_url: z.string().trim().url().max(1000),
-  hero_image_url: z.string().trim().url().max(1000).nullable().optional().or(z.literal("")),
+  thumbnail_url: mediaUrlSchema.default(""),
+  hero_image_url: mediaUrlSchema.nullable().optional(),
   deliverables: z.array(z.string().trim().min(1)).default([]),
   categories: z.array(z.string().trim().min(1)).default([]),
   timeline_text: z.string().trim().max(120).nullable().optional(),
@@ -115,7 +128,7 @@ export const serviceSchema = z.object({
   description: z.string().trim().min(1).max(3000),
   price_amount: z.string().trim().min(1).max(64),
   price_label: z.string().trim().min(1).max(64).default("STARTING FROM"),
-  image_url: z.string().trim().url().max(1000),
+  image_url: mediaUrlSchema.default(""),
   features: z.array(z.string().trim().min(1)).default([]),
   sort_order: z.coerce.number().int().default(0),
   is_published: z.boolean().default(true),

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Antonio, IBM_Plex_Sans, Instrument_Sans } from "next/font/google";
+import { getSiteSettings } from "@/lib/services/public-data";
 import "./globals.css";
 
 const antonio = Antonio({
@@ -23,11 +24,25 @@ const instrumentSans = Instrument_Sans({
   display: "swap",
 });
 
-export const metadata: Metadata = {
-  title: "Tommy Jacobson — Freelance Consultant & Creative Director",
-  description:
-    "Shaping strategy, brand identity, and digital work that holds up over time.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  try {
+    const settings = await getSiteSettings();
+    const role = [settings.role_line_1, settings.role_line_2]
+      .filter(Boolean)
+      .join(" & ");
+    return {
+      title: role ? `${settings.site_name} — ${role}` : settings.site_name,
+      description:
+        "Shaping strategy, brand identity, and digital work that holds up over time.",
+    };
+  } catch {
+    return {
+      title: "Studio — Creative Director",
+      description:
+        "Shaping strategy, brand identity, and digital work that holds up over time.",
+    };
+  }
+}
 
 export default function RootLayout({
   children,

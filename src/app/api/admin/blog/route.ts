@@ -4,6 +4,7 @@ import { dbExecute, dbQuery } from "@/lib/db/pool";
 import { requireAdminApi } from "@/lib/auth/api-guard";
 import { blogPostSchema } from "@/lib/validations/cms";
 import { CACHE_TAGS, invalidatePublicTags } from "@/lib/cache-tags";
+import { cleanupReplacedMedia } from "@/lib/cloudinary";
 
 export async function GET() {
   const auth = await requireAdminApi();
@@ -66,6 +67,12 @@ export async function PUT(request: NextRequest) {
   }
   const d = parsed.data;
 
+  const prevRows = await dbQuery<RowDataPacket[]>(
+    "SELECT cover_image_url FROM blog_posts WHERE id = ? LIMIT 1",
+    [d.id]
+  );
+  const prevUrl = prevRows[0]?.cover_image_url ? String(prevRows[0].cover_image_url) : null;
+
   await dbExecute(
     `UPDATE blog_posts SET
       title = ?, slug = ?, excerpt = ?, content_markdown = ?, cover_image_url = ?,
@@ -87,6 +94,7 @@ export async function PUT(request: NextRequest) {
     ]
   );
   invalidatePublicTags([CACHE_TAGS.BLOG], ["/blog", "/about", "/contact", `/blog/${d.slug}`]);
+  await cleanupReplacedMedia(prevUrl, d.cover_image_url);
   return NextResponse.json({ ok: true });
 }
 
@@ -97,7 +105,15 @@ export async function DELETE(request: NextRequest) {
   const id = Number(request.nextUrl.searchParams.get("id"));
   if (!id) return NextResponse.json({ error: "Missing id" }, { status: 400 });
 
+  const prevRows = await dbQuery<RowDataPacket[]>(
+    "SELECT cover_image_url FROM blog_posts WHERE id = ? LIMIT 1",
+    [id]
+  );
   await dbExecute("DELETE FROM blog_posts WHERE id = ?", [id]);
   invalidatePublicTags([CACHE_TAGS.BLOG], ["/blog", "/about", "/contact"]);
+  await cleanupReplacedMedia(
+    prevRows[0]?.cover_image_url ? String(prevRows[0].cover_image_url) : null,
+    null
+  );
   return NextResponse.json({ ok: true });
 }

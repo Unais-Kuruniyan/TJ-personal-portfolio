@@ -4,6 +4,7 @@ import { dbExecute, dbQuery, withTransaction } from "@/lib/db/pool";
 import { requireAdminApi } from "@/lib/auth/api-guard";
 import { serviceSchema } from "@/lib/validations/cms";
 import { CACHE_TAGS, invalidatePublicTags } from "@/lib/cache-tags";
+import { cleanupReplacedMedia } from "@/lib/cloudinary";
 
 export async function GET() {
   const auth = await requireAdminApi();
@@ -97,6 +98,12 @@ export async function PUT(request: NextRequest) {
     const d = parsed.data;
     const serviceId = d.id!;
 
+    const prevRows = await dbQuery<RowDataPacket[]>(
+      "SELECT image_url FROM services WHERE id = ? LIMIT 1",
+      [serviceId]
+    );
+    const prevUrl = prevRows[0]?.image_url ? String(prevRows[0].image_url) : null;
+
     await withTransaction(async (conn) => {
       await conn.execute(
         `UPDATE services SET
@@ -125,6 +132,7 @@ export async function PUT(request: NextRequest) {
     });
 
     invalidatePublicTags([CACHE_TAGS.SERVICES], ["/"]);
+    await cleanupReplacedMedia(prevUrl, d.image_url);
     return NextResponse.json({ ok: true });
   } catch (err) {
     console.error("Service update error:", err);
@@ -139,7 +147,12 @@ export async function DELETE(request: NextRequest) {
   const id = Number(request.nextUrl.searchParams.get("id"));
   if (!id) return NextResponse.json({ error: "Missing id" }, { status: 400 });
 
+  const prevRows = await dbQuery<RowDataPacket[]>(
+    "SELECT image_url FROM services WHERE id = ? LIMIT 1",
+    [id]
+  );
   await dbExecute("DELETE FROM services WHERE id = ?", [id]);
   invalidatePublicTags([CACHE_TAGS.SERVICES], ["/"]);
+  await cleanupReplacedMedia(prevRows[0]?.image_url ? String(prevRows[0].image_url) : null, null);
   return NextResponse.json({ ok: true });
 }

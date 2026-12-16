@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { Check } from "lucide-react";
+import ImageUploadField from "@/components/admin/ImageUploadField";
 
 interface PageRow {
   id: number;
@@ -199,7 +200,6 @@ export default function AdminPagesPage() {
                 ["subheading", "Subheading"],
                 ["cta_label", "CTA Label"],
                 ["cta_href", "CTA Link"],
-                ["media_url", "Media URL"],
               ] as const
             ).map(([key, label]) => (
               <div key={key}>
@@ -216,6 +216,18 @@ export default function AdminPagesPage() {
                 />
               </div>
             ))}
+
+            <div>
+              <label className="block text-xs uppercase tracking-wider text-[#dbdbd7]/70 mb-1">
+                Media Image
+              </label>
+              <ImageUploadField
+                value={String(editing.media_url ?? "")}
+                onChange={(nextUrl) =>
+                  setEditing({ ...editing, media_url: nextUrl })
+                }
+              />
+            </div>
 
             <div>
               <label className="block text-xs uppercase tracking-wider text-[#dbdbd7]/70 mb-1">

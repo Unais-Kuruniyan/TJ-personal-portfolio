@@ -4,6 +4,7 @@ import { useRef } from "react";
 import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
 import Eyebrow from "@/components/ui/Eyebrow";
 import { isMotionEnabled } from "@/lib/motion";
+import { getOptimizedImageUrl } from "@/lib/media";
 import type { PageSection, ServiceItem, SiteSettings } from "@/types/cms";
 
 /** Width of the heading panel (vw) before the first service panel. */
@@ -32,7 +33,10 @@ function ServicePanel({
       >
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
-          src={service.image_url}
+          src={getOptimizedImageUrl(service.image_url, {
+            width: 1200,
+            fallbackKey: `service:${service.sequence_number}`,
+          })}
           alt={service.title}
           loading="lazy"
           draggable={false}

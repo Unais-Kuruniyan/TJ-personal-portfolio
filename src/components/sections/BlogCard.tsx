@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { getOptimizedImageUrl } from "@/lib/media";
 import type { BlogPost } from "@/types/cms";
 
 export default function BlogCard({
@@ -14,16 +15,21 @@ export default function BlogCard({
 }) {
   const Heading = headingAs;
 
+  const coverSrc = getOptimizedImageUrl(post.cover_image_url, {
+    width: 1200,
+    fallbackKey: `blog:${post.slug}`,
+  });
+
   return (
     <Link
       href={`/blog/${post.slug}`}
       className={`group flex flex-col gap-5 ${className}`}
     >
-      {post.cover_image_url && (
+      {coverSrc && (
         <div className="aspect-[1/1.05] w-full overflow-hidden bg-[#1a1a1a]">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
-            src={post.cover_image_url}
+            src={coverSrc}
             alt={post.title}
             loading="lazy"
             className={`w-full h-full object-cover ${

@@ -4,6 +4,7 @@ import { dbExecute, dbQuery, withTransaction } from "@/lib/db/pool";
 import { requireAdminApi } from "@/lib/auth/api-guard";
 import { projectSchema } from "@/lib/validations/cms";
 import { CACHE_TAGS, invalidatePublicTags } from "@/lib/cache-tags";
+import { cleanupReplacedMedia } from "@/lib/cloudinary";
 
 export async function GET() {
   const auth = await requireAdminApi();
@@ -128,6 +129,13 @@ export async function PUT(request: NextRequest) {
     const d = parsed.data;
     const projectId = d.id!;
 
+    const prevRows = await dbQuery<RowDataPacket[]>(
+      "SELECT thumbnail_url, hero_image_url FROM projects WHERE id = ? LIMIT 1",
+      [projectId]
+    );
+    const prevThumb = prevRows[0]?.thumbnail_url ? String(prevRows[0].thumbnail_url) : null;
+    const prevHero = prevRows[0]?.hero_image_url ? String(prevRows[0].hero_image_url) : null;
+
     await withTransaction(async (conn) => {
       await conn.execute(
         `UPDATE projects SET
@@ -178,6 +186,8 @@ export async function PUT(request: NextRequest) {
     });
 
     invalidatePublicTags([CACHE_TAGS.PROJECTS], ["/", "/projects", `/projects/${d.slug}`]);
+    await cleanupReplacedMedia(prevThumb, d.thumbnail_url);
+    await cleanupReplacedMedia(prevHero, d.hero_image_url || d.thumbnail_url);
     return NextResponse.json({ ok: true });
   } catch (err) {
     console.error("Project update error:", err);
@@ -192,7 +202,13 @@ export async function DELETE(request: NextRequest) {
   const id = Number(request.nextUrl.searchParams.get("id"));
   if (!id) return NextResponse.json({ error: "Missing id" }, { status: 400 });
 
+  const prevRows = await dbQuery<RowDataPacket[]>(
+    "SELECT thumbnail_url, hero_image_url FROM projects WHERE id = ? LIMIT 1",
+    [id]
+  );
   await dbExecute("DELETE FROM projects WHERE id = ?", [id]);
   invalidatePublicTags([CACHE_TAGS.PROJECTS], ["/", "/projects"]);
+  await cleanupReplacedMedia(prevRows[0]?.thumbnail_url ? String(prevRows[0].thumbnail_url) : null, null);
+  await cleanupReplacedMedia(prevRows[0]?.hero_image_url ? String(prevRows[0].hero_image_url) : null, null);
   return NextResponse.json({ ok: true });
 }

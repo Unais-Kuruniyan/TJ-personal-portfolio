@@ -6,6 +6,7 @@ import { ArrowUpRight } from "lucide-react";
 import SiteHeader from "@/components/layout/SiteHeader";
 import SiteFooter from "@/components/layout/SiteFooter";
 import ContactCtaSection from "@/components/sections/ContactCtaSection";
+import { getOptimizedImageUrl } from "@/lib/media";
 import Eyebrow from "@/components/ui/Eyebrow";
 import {
   getNavigationItems,
@@ -50,7 +51,10 @@ async function ProjectDetailContent({
       <section className="relative min-h-[75vh] lg:min-h-[90vh] flex flex-col justify-between overflow-hidden">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
-          src={project.hero_image_url || project.thumbnail_url}
+          src={getOptimizedImageUrl(project.hero_image_url || project.thumbnail_url, {
+            width: 1920,
+            fallbackKey: `project:${project.slug}`,
+          })}
           alt={project.title}
           className="absolute inset-0 w-full h-full object-cover opacity-75"
         />
@@ -145,7 +149,10 @@ async function ProjectDetailContent({
               <div className="w-full h-[360px] sm:h-[520px] lg:h-[680px] overflow-hidden bg-[#1a1a1a]">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
-                  src={m.media_url}
+                  src={getOptimizedImageUrl(m.media_url, {
+                    width: 1600,
+                    fallbackKey: `project:${project.slug}`,
+                  })}
                   alt={m.caption || project.title}
                   className="w-full h-full object-cover"
                 />
@@ -184,7 +191,10 @@ async function ProjectDetailContent({
               >
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
-                  src={p.thumbnail_url}
+                  src={getOptimizedImageUrl(p.thumbnail_url, {
+                    width: 1200,
+                    fallbackKey: `project:${p.slug}`,
+                  })}
                   alt={p.title}
                   className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
                 />

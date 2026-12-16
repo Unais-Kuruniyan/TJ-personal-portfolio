@@ -4,6 +4,7 @@ import { connection } from "next/server";
 import SiteHeader from "@/components/layout/SiteHeader";
 import SiteFooter from "@/components/layout/SiteFooter";
 import ContactCtaSection from "@/components/sections/ContactCtaSection";
+import { getOptimizedImageUrl } from "@/lib/media";
 import BlogCard from "@/components/sections/BlogCard";
 import { isMotionEnabled } from "@/lib/motion";
 import {
@@ -88,23 +89,29 @@ async function BlogDetailContent({
         </div>
 
         {/* 2-Column Article Body: Cover Image Left, Rich Text Right */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-start pt-4">
-          {post.cover_image_url && (
-            <div className="lg:col-span-5 aspect-[4/4.5] w-full overflow-hidden bg-[#1a1a1a]">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={post.cover_image_url}
-                alt={post.title}
-                className="w-full h-full object-cover"
-              />
-            </div>
-          )}
+        {(() => {
+          const coverSrc = getOptimizedImageUrl(post.cover_image_url, {
+            width: 1400,
+            fallbackKey: `blog:${post.slug}`,
+          });
+          return (
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-start pt-4">
+              {coverSrc && (
+                <div className="lg:col-span-5 aspect-[4/4.5] w-full overflow-hidden bg-[#1a1a1a]">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={coverSrc}
+                    alt={post.title}
+                    className="w-full h-full object-cover"
+                  />
+                </div>
+              )}
 
-          <div
-            className={`${
-              post.cover_image_url ? "lg:col-span-7" : "lg:col-span-8"
-            } space-y-6`}
-          >
+              <div
+                className={`${
+                  coverSrc ? "lg:col-span-7" : "lg:col-span-8"
+                } space-y-6`}
+              >
             {paragraphs.map((block, idx) => {
               const trimmed = block.trim();
               const lines = trimmed.split("\n");
@@ -166,6 +173,8 @@ async function BlogDetailContent({
             })}
           </div>
         </div>
+          );
+        })()}
       </article>
 
       {related.length > 0 && (

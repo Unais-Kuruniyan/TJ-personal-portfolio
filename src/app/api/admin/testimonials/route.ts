@@ -4,6 +4,7 @@ import { dbExecute, dbQuery } from "@/lib/db/pool";
 import { requireAdminApi } from "@/lib/auth/api-guard";
 import { testimonialSchema } from "@/lib/validations/cms";
 import { CACHE_TAGS, invalidatePublicTags } from "@/lib/cache-tags";
+import { cleanupReplacedMedia } from "@/lib/cloudinary";
 
 export async function GET() {
   const auth = await requireAdminApi();
@@ -55,6 +56,12 @@ export async function PUT(request: NextRequest) {
   }
   const d = parsed.data;
 
+  const prevRows = await dbQuery<RowDataPacket[]>(
+    "SELECT avatar_url FROM testimonials WHERE id = ? LIMIT 1",
+    [d.id]
+  );
+  const prevUrl = prevRows[0]?.avatar_url ? String(prevRows[0].avatar_url) : null;
+
   await dbExecute(
     "UPDATE testimonials SET headline = ?, quote = ?, client_name = ?, designation = ?, avatar_url = ?, sort_order = ?, is_published = ? WHERE id = ?",
     [
@@ -69,6 +76,7 @@ export async function PUT(request: NextRequest) {
     ]
   );
   invalidatePublicTags([CACHE_TAGS.TESTIMONIALS], ["/", "/about"]);
+  await cleanupReplacedMedia(prevUrl, d.avatar_url);
   return NextResponse.json({ ok: true });
 }
 
@@ -79,7 +87,12 @@ export async function DELETE(request: NextRequest) {
   const id = Number(request.nextUrl.searchParams.get("id"));
   if (!id) return NextResponse.json({ error: "Missing id" }, { status: 400 });
 
+  const prevRows = await dbQuery<RowDataPacket[]>(
+    "SELECT avatar_url FROM testimonials WHERE id = ? LIMIT 1",
+    [id]
+  );
   await dbExecute("DELETE FROM testimonials WHERE id = ?", [id]);
   invalidatePublicTags([CACHE_TAGS.TESTIMONIALS], ["/", "/about"]);
+  await cleanupReplacedMedia(prevRows[0]?.avatar_url ? String(prevRows[0].avatar_url) : null, null);
   return NextResponse.json({ ok: true });
 }

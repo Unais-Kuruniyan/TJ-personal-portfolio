@@ -82,7 +82,7 @@ export default function AdminMediaPage() {
     setFile(null);
     setTitle("");
     setAltText("");
-    setFeedback("Uploaded to Cloudinary and saved to Media Library.");
+    setFeedback("Image uploaded and saved to Media Library.");
     await load();
   }
 
@@ -160,20 +160,31 @@ export default function AdminMediaPage() {
         >
           <h2 className="text-xs uppercase tracking-wider font-semibold flex items-center gap-2">
             <Upload className="w-4 h-4 text-[#d9ff1c]" />
-            Upload to Cloudinary
+            Upload Image
           </h2>
-          <input
-            type="file"
-            accept="image/*,video/mp4,video/webm"
-            onChange={(e) => setFile(e.target.files?.[0] ?? null)}
-            className="w-full text-xs text-[#dbdbd7]"
-          />
+          <label
+            onDragOver={(e) => e.preventDefault()}
+            onDrop={(e) => {
+              e.preventDefault();
+              const dropped = e.dataTransfer.files?.[0];
+              if (dropped) setFile(dropped);
+            }}
+            className="block border border-dashed border-[#5c5c5c] hover:border-[#d9ff1c]/70 bg-[#0f0f0f] px-4 py-4 text-center text-xs text-[#dbdbd7]/70 cursor-pointer"
+          >
+            <input
+              type="file"
+              accept="image/*,video/mp4,video/webm"
+              onChange={(e) => setFile(e.target.files?.[0] ?? null)}
+              className="hidden"
+            />
+            {file ? file.name : "Drop image here or click to select file"}
+          </label>
           <button
             type="submit"
             disabled={!cloudinaryConfigured || !file || uploading}
             className="border border-[#d9ff1c] text-[#d9ff1c] px-4 py-2 text-xs font-semibold uppercase tracking-wider disabled:opacity-40 cursor-pointer"
           >
-            {uploading ? "Uploading..." : "Upload File"}
+            {uploading ? "Uploading..." : "Upload"}
           </button>
         </form>
       </div>

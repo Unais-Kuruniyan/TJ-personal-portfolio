@@ -29,19 +29,21 @@ export async function generateMetadata(): Promise<Metadata> {
 
 async function ProjectsPageContent() {
   await connection();
-  const [settings, navItems, socialLinks, projects, homeSections] =
+  const [settings, navItems, socialLinks, projects, homeSections, projectSections] =
     await Promise.all([
       getSiteSettings(),
       getNavigationItems(),
       getSocialLinks(),
       getPublishedProjects(false),
       getPageSections("/"),
+      getPageSections("/projects"),
     ]);
 
   const headerNav = navItems.filter((n) => n.location === "header");
   const footerNav = navItems.filter((n) => n.location === "footer");
   const mobileNav = navItems.filter((n) => n.location === "mobile_drawer");
   const contactSec = homeSections.find((s) => s.section_key === "contact_cta");
+  const heroSec = projectSections.find((s) => s.section_key === "projects_hero");
 
   return (
     <main className="flex-1 bg-[var(--canvas-dark,#0f0f0f)] text-[var(--surface-light,#dbdbd7)]">
@@ -53,7 +55,7 @@ async function ProjectsPageContent() {
       />
 
       <SelectedProjectsSection
-        heading={"SELECTED\nPROJECTS"}
+        heading={heroSec?.heading || "SELECTED\nPROJECTS"}
         projects={projects}
         settings={settings}
         mode="grid"
