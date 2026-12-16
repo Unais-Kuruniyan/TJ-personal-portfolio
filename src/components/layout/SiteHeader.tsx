@@ -45,7 +45,7 @@ export default function SiteHeader({
           {/* Middle Group: Role Lines + Nav Links (flex: 2 0 0, gap: 80px matching Framer .framer-1edov7g) */}
           <div className="hidden lg:flex lg:flex-1 lg:items-start lg:gap-[80px]">
             {/* Column 2: Role Lines */}
-            <div className="flex-1">
+            <div className="flex-[2]">
               <h3 className="font-display text-[28px] font-semibold leading-[1.08em] tracking-[-0.04em] uppercase">
                 {settings.role_line_1}
               </h3>

@@ -22,6 +22,7 @@ interface SectionRow {
   cta_label: string | null;
   cta_href: string | null;
   media_url: string | null;
+  meta_json?: Record<string, unknown> | null;
   sort_order: number;
   is_enabled: number | boolean;
 }
@@ -193,10 +194,114 @@ export default function AdminPagesPage() {
               />
             </div>
 
+            {editing.section_key === "hero" ? (
+              <div className="space-y-3">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label className="block text-xs uppercase tracking-wider text-[#dbdbd7]/70 mb-1">
+                      Heading Line 1 (Top)
+                    </label>
+                    <input
+                      type="text"
+                      value={(editing.heading ?? "").split("\n")[0] ?? ""}
+                      onChange={(e) => {
+                        const line2 = (editing.heading ?? "").split("\n").slice(1).join(" ");
+                        setEditing({
+                          ...editing,
+                          heading: line2 ? `${e.target.value}\n${line2}` : e.target.value,
+                        });
+                      }}
+                      placeholder="e.g. WE EVOLVE"
+                      className="w-full bg-[#0f0f0f] border border-[#5c5c5c] px-3 py-2 text-xs"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs uppercase tracking-wider text-[#dbdbd7]/70 mb-1">
+                      Heading Line 2 (Bottom / Indented)
+                    </label>
+                    <input
+                      type="text"
+                      value={(editing.heading ?? "").split("\n").slice(1).join(" ")}
+                      onChange={(e) => {
+                        const line1 = (editing.heading ?? "").split("\n")[0] ?? "";
+                        setEditing({
+                          ...editing,
+                          heading: e.target.value ? `${line1}\n${e.target.value}` : line1,
+                        });
+                      }}
+                      placeholder="e.g. BRANDS FORWARD"
+                      className="w-full bg-[#0f0f0f] border border-[#5c5c5c] px-3 py-2 text-xs"
+                    />
+                  </div>
+                </div>
+
+                {/* Fine-tune Heading Font Size Controller */}
+                {(() => {
+                  const scale = Number(editing.meta_json?.heading_scale ?? 100);
+                  const setScale = (next: number) => {
+                    const clamped = Math.min(150, Math.max(50, Math.round(next)));
+                    setEditing({
+                      ...editing,
+                      meta_json: {
+                        ...(editing.meta_json ?? {}),
+                        heading_scale: clamped,
+                      },
+                    });
+                  };
+                  return (
+                    <div className="border border-[#2b2b2b] bg-[#0f0f0f] p-3 space-y-2">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-xs uppercase tracking-wider text-[#dbdbd7]/70">
+                          Heading Font Size:{" "}
+                          <strong className="text-[#d9ff1c]">{scale}%</strong>
+                        </span>
+                        <div className="flex items-center gap-1.5">
+                          <button
+                            type="button"
+                            onClick={() => setScale(scale - 2)}
+                            className="border border-[#5c5c5c] px-2.5 py-1 text-xs hover:border-[#d9ff1c] cursor-pointer"
+                            aria-label="Decrease font size"
+                          >
+                            −
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setScale(scale + 2)}
+                            className="border border-[#5c5c5c] px-2.5 py-1 text-xs hover:border-[#d9ff1c] cursor-pointer"
+                            aria-label="Increase font size"
+                          >
+                            +
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setScale(100)}
+                            className="border border-[#5c5c5c] px-2 py-1 text-[10px] uppercase tracking-wider text-[#dbdbd7]/70 hover:border-[#d9ff1c] cursor-pointer"
+                          >
+                            Reset
+                          </button>
+                        </div>
+                      </div>
+                      <input
+                        type="range"
+                        min={50}
+                        max={150}
+                        step={1}
+                        value={scale}
+                        onChange={(e) => setScale(Number(e.target.value))}
+                        className="w-full accent-[#d9ff1c] cursor-pointer"
+                      />
+                    </div>
+                  );
+                })()}
+              </div>
+            ) : null}
+
             {(
               [
                 ["eyebrow", "Eyebrow"],
-                ["heading", "Heading"],
+                ...(editing.section_key === "hero"
+                  ? []
+                  : ([["heading", "Heading"]] as const)),
                 ["subheading", "Subheading"],
                 ["cta_label", "CTA Label"],
                 ["cta_href", "CTA Link"],
